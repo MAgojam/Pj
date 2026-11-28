@@ -52,7 +52,8 @@ for (index in seq_along(c(embedded,external))) {
         stopifnot(pythonCall(python,shQuote(file.path(root,'tests',test)))==0L)
     stopifnot(pythonCall(python,shQuote(file.path(root,'tests/mzPj_colorsys_fallback.py')))==0L)
 }
-externalTestArgs <- c('--vanilla',file.path(root,'tests/mzPj_external_environment.R'),root,external)
+externalTestArgs <- c('--vanilla',file.path(root,'tests/mzPj_external_environment.R'),root,external,
+                      paste(.libPaths(),collapse=.Platform$path.sep))
 stopifnot(system2(file.path(R.home(),'bin/Rscript'),vapply(externalTestArgs,shQuote,character(1)))==0L)
 for(mode in preparationModes) {
     Pj::mzPjRunPython(paste0("mp=mzpjUseLibrary('mpmath'); sp=mzpjUseLibrary('sympy'); ",

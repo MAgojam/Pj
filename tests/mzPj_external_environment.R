@@ -2,6 +2,8 @@
 args <- commandArgs(TRUE)
 root <- normalizePath(args[1], winslash='/')
 python <- normalizePath(args[2], winslash='/')
+if (length(args)>=3L)
+    .libPaths(c(strsplit(args[3],.Platform$path.sep,fixed=TRUE)[[1]],.libPaths()))
 library(Pj)
 jmvcore:::initProtoBuf()
 env <- new.env(parent=asNamespace('Pj'))
