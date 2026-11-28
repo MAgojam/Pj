@@ -1,30 +1,34 @@
 # Pj — Python inside jamovi
 
-Version **1.8.0** requires **jamovi 28.18.0 or later**.
-This update adds hospital Barber–Johnson nomograms with four views, per-period
-bed-utilisation indicators and configurable reference scenarios. It also fixes
-native Image resizing across the desktop INIT/RUN phases, serialises PNG
-captures and prevents native D3 Svg viewport clipping. Explicit per-function
-width/height override Settings. The service API remains version 1 and the
-pj_stats_rust 1.1.0 binaries are unchanged.
-See the [release notes](docs/mzPj_release_1_8_0.md) and the hospital guides in
-[English](docs/mzPj_barber_johnson.md) and [Italian](docs/mzPj_barber_johnson_it.md).
-On some Linux installations the native resize handle remains unresponsive;
-use function dimensions or Settings as described in the guide.
+Version **1.9.0** requires **jamovi 28.18.0 or later**.
+It integrates **pj_stats_rust 1.2.0**, with 73 native statistical functions:
+distributions, exact contingency tests, multiple regression/HC3, rank tests,
+resampling, effect-size intervals, multiple comparisons and prospective power.
+Examples **82–84** demonstrate the new functions in both interpreters.
+The public service API remains **version 1**. macOS compatibility fixes isolate
+System Python from inherited jamovi settings and supply colorsys only when absent.
+See the [release notes](docs/mzPj_release_1_9_0.md) and
+[Italian notes](docs/mzPj_release_1_9_0_it.md).
+
+The existing hospital Barber–Johnson helper and Svg/Image resizing fixes remain
+available. On affected Linux installations the native resize handle remains
+unresponsive; use per-function dimensions or Settings.
 
 Try the public Python API from Rj with three examples: [libraries and calculations](rjusepj/01_pj_api_libraries.R), [tables and graphics](rjusepj/02_pj_api_graphics.R), and [optional System libraries](rjusepj/03_pj_api_system_libraries.R).
 [English instructions](rjusepj/README.md) · [Guida italiana](docs/mzPj_rj_api_it.md).
 No Pj editor analysis is opened; the current dataset remains unchanged.
 
 Native Rust binaries and their loader are included for Windows x64, Linux x64,
-macOS Intel and macOS Apple Silicon. Their development project is maintained
-separately and is not included in this repository or the JMO. The existing
-pj_stats_rust 1.1.0 binaries are reused unchanged in Pj 1.8.0. Platform build
+macOS Intel and macOS Apple Silicon. Their corresponding Rust source, Python helpers and independent tests are
+public in [pj_stats_rust](https://github.com/MAgojam/pj_stats_rust).
+Pj 1.9.0 packages the verified 1.2.0 binaries from source commit
+`978513b5abb2af70390365e5cc29a8968b30c41d`; it does not rebuild native code.
+Platform build
 and backend checks are recorded separately from desktop visual acceptance.
 
 Complete library manuals, with guided examples and repeated-measures models:
-[Italian PDF](docs/manuals/Pj_1.8.0_Libraries_IT.pdf),
-[English PDF](docs/manuals/Pj_1.8.0_Libraries_EN.pdf).
+[Italian PDF](docs/manuals/Pj_1.9.0_Libraries_IT.pdf),
+[English PDF](docs/manuals/Pj_1.9.0_Libraries_EN.pdf).
 Editable DOCX versions are available in the same directory.
 
 Python function handbook: [English](docs/mzPj_python_functions.md) ·
@@ -519,23 +523,24 @@ Shared graphics: [shared D3 and Plotly renderers](docs/mzPj_shared_graphics.md),
 Guided Plotly helpers: [five plotting helpers](docs/mzPj_plotly_helpers.md), [guida italiana](docs/mzPj_plotly_helpers_it.md), example 78.
 
 
-## Pj 1.8.0 documentation
+## Pj 1.9.0 documentation
 
 Shared D3/Plotly renderers, five guided Plotly helpers, fitted interaction panels
 and independent figure dimensions are covered by the updated
 [library manual](docs/mzPj_libraries_manual.md) and
 [manuale italiano](docs/mzPj_libraries_manual_it.md).
-Word and PDF editions: [EN Word](docs/manuals/Pj_1.8.0_Libraries_EN.docx),
-[EN PDF](docs/manuals/Pj_1.8.0_Libraries_EN.pdf),
-[IT Word](docs/manuals/Pj_1.8.0_Libraries_IT.docx),
-[IT PDF](docs/manuals/Pj_1.8.0_Libraries_IT.pdf).
-Examples 78–81 cover the new helpers, model interpretation and size precedence.
-Native Svg/Image omit Html containers; the Rust backend remains 1.1.0.
+Word and PDF editions: [EN Word](docs/manuals/Pj_1.9.0_Libraries_EN.docx),
+[EN PDF](docs/manuals/Pj_1.9.0_Libraries_EN.pdf),
+[IT Word](docs/manuals/Pj_1.9.0_Libraries_IT.docx),
+[IT PDF](docs/manuals/Pj_1.9.0_Libraries_IT.pdf).
+Examples 78–84 cover graphics, model interpretation, size precedence and native statistics.
+Native Svg/Image omit Html containers. Native backend 1.2.0 adds 47 functions without changing the public Pj service API.
 
-## Local native-statistics update
+## Native statistics 1.2.0
 
-The 28 November 2026 development update integrates pj_stats_rust1.2.0 and scripts
-82–84. See the [English supplement](docs/mzPj_native_statistics_1_2.md) and
-[Italian supplement](docs/mzPj_native_statistics_1_2_it.md). Existing published
-Pj1.8.0 release assets/manuals remain the previous edition until a new Pj release.
-Corresponding native source: https://github.com/MAgojam/pj_stats_rust.
+The complete manuals cover all 73 native function signatures and guided examples.
+See also the [English guide](docs/mzPj_native_statistics_1_2.md) and
+[Italian guide](docs/mzPj_native_statistics_1_2_it.md).
+Backend checks cover Windows, Linux and both macOS architectures; desktop visual
+acceptance for this update covers Windows and WSL2 with both Python interpreters.
+The macOS desktop/quarantined-download check remains separate.

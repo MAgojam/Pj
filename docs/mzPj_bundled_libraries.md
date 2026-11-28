@@ -1,6 +1,6 @@
 # Python libraries supplied by Pj
 
-> Current local update: native pj_stats_rust 1.2.0. See the [supplement](mzPj_native_statistics_1_2.md) and scripts 82–84; version notes below are historical.
+> Pj 1.9.0 includes native pj_stats_rust 1.2.0. See the [supplement](mzPj_native_statistics_1_2.md) and scripts 82–84; version notes below are historical.
 
 > **Pj 1.6.1 / jamovi 28.18 (18 November 2026).** The minimum is now
 > jamovi 28.18.0, inclusive. The official runtime includes the native SVG
@@ -13,12 +13,12 @@
 
 Read the [English manual](mzPj_libraries_manual.md) or
 [Italian manual](mzPj_libraries_manual_it.md), also available in DOCX/PDF under
-`docs/manuals`. They cover all eleven pure-Python libraries and the26 native
-statistical APIs with worked examples. Pj1.6.0 declares minApp jamovi28.17.0.
+`docs/manuals`. They cover all eleven pure-Python libraries and the 73 native
+statistical APIs with worked examples. Pj 1.9.0 requires jamovi 28.18.0 or later.
 
-Native pj_stats_rust1.1.0 adds repeated-measures models, documented in the
+Native pj_stats_rust includes repeated-measures models, documented in the
 [RM guide](mzPj_repeated_measures.md). Windows x64 and Linux x64 are built/tested;
-macOS Intel/Apple Silicon are configured in GitHub Actions and await their jobs.
+macOS Intel/Apple Silicon also pass backend checks in GitHub Actions. Desktop and quarantined-download checks on macOS remain separate.
 The native package selects a platform/architecture subdirectory. It is separate
 from the source-only Python archive; no binary is relabelled for another OS.
 

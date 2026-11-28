@@ -9,7 +9,7 @@ Graphic result types: [Html / Svg / Image selection](mzPj_graphic_result_types.m
 ## Library handbook and repeated measures models
 
 The [library user manual](mzPj_libraries_manual.md) covers all eleven supplied
-Python libraries and the 26 native APIs, with tested examples. DOCX/PDF
+Python libraries and the 73 native APIs, with tested examples. DOCX/PDF
 editions are available under `docs/manuals`. The [RM guide](mzPj_repeated_measures.md)
 documents RM-ANOVA, RM-ANCOVA, RM-MANOVA and RM-MANCOVA in pj_stats_rust1.1.0;
 these functions do not require NumPy/SciPy. Pj 1.7.0 requires jamovi 28.18.0 or later.
@@ -1208,3 +1208,8 @@ mzpjShowBarberJohnson(dataset, *, name=None, width=None, height=None,
 ```
 
 Four hospital views with per-row duration and configurable references. Options, data dictionary, formulas, examples and limitations: [Barber–Johnson manual](mzPj_barber_johnson.md). Complete example: `pjscript/81_barber_johnson.py`.
+
+
+## Native backend 1.2.0 — Pj 1.9.0
+
+The 73 native APIs and examples 82–84 are covered by the [complete manual](mzPj_libraries_manual.md), chapters 4 and 11–12. Import `pj_stats_rust` as `rust`; these functions do not take the mzpj prefix. Returned values are not rounded.

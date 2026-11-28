@@ -1,6 +1,6 @@
 # Use Python in another jamovi module through Pj
 
-Current reference: Pj **1.8.0**, public service **API 1**, jamovi **28.18.0+**.
+Current reference: Pj **1.9.0**, public service **API 1**, jamovi **28.18.0+**.
 The versioned sections below identify when features were introduced; they do not
 refer to an unreleased candidate. MetaPj is a separate consumer example, not a Pj dependency.
 

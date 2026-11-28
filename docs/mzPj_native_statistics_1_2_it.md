@@ -1,8 +1,6 @@
 # Statistica nativa 1.2.0 in Pj/Pjp
 
-Aggiornamento di sviluppo del 28 novembre 2026: versione della libreria nativa,
-non nuovo numero di release Pj. I DOCX/PDF pubblicati per Pj 1.8.0 descrivono
-ancora Rust 1.1.0; questo supplemento documenta le aggiunte correnti.
+Pj 1.9.0 include il backend nativo 1.2.0. Il manuale ITA/ENG, anche in Word e PDF, integra queste API e le loro firme.
 
 ```python
 import pj_stats_rust as rust
