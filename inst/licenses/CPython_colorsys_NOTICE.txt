@@ -1,0 +1,8 @@
+Pj includes the unmodified colorsys.py module from CPython v3.11.9 as
+python/mzPj_colorsys.py. It is loaded only when colorsys is unavailable in the
+selected Python process; an available standard-library module is preserved.
+
+Source: https://github.com/python/cpython/blob/v3.11.9/Lib/colorsys.py
+Source SHA256: d9800f8e81d46e63ca6f2e7d6ac5f344d85afb92c3cf6d103b5f977f1ad66ac2
+Full CPython license and notices: CPython_colorsys_LICENSE.txt.
+No installed Python standard-library files or parent R environment are modified.

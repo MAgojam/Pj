@@ -50,8 +50,24 @@ for (index in seq_along(c(embedded,external))) {
     tests <- c('mzPj_environment.py','mzPj_data.py','mzPj_meta.py','mzPj_plots.py','mzPj_chart.py','mzPj_plotly.py','mzPj_plotly_helpers.py','mzPj_accordions.py','mzPj_figure_dimensions.py','mzPj_barber_johnson.py')
     for(test in tests)
         stopifnot(pythonCall(python,shQuote(file.path(root,'tests',test)))==0L)
+    stopifnot(pythonCall(python,shQuote(file.path(root,'tests/mzPj_colorsys_fallback.py')))==0L)
 }
+externalTestArgs <- c('--vanilla',file.path(root,'tests/mzPj_external_environment.R'),root,external)
+stopifnot(system2(file.path(R.home(),'bin/Rscript'),vapply(externalTestArgs,shQuote,character(1)))==0L)
+for(mode in preparationModes) {
+    Pj::mzPjRunPython(paste0("mp=mzpjUseLibrary('mpmath'); sp=mzpjUseLibrary('sympy'); ",
+        "assert abs(float(mp.sqrt(2))**2-2)<1e-12; assert sp.simplify('(x+1)**2-x**2-2*x')==1"),python=mode)
+    cat(mode,'mpmath/SymPy full API PASSED\n')
+}
+stopifnot(system2(external,shQuote(file.path(root,'tests/mzPj_jmo_packaging.py')))==0L)
 for(mode in preparationModes) Pj::mzPjRunPython("import numpy,scipy; print(numpy.__version__,scipy.__version__)",python=mode)
+for(mode in preparationModes) for(script in c('82_native_inference.py','83_native_resampling_effects.py','84_native_comparisons_power.py')) {
+    nativeCode<-paste(readLines(file.path(root,'pjscript',script),encoding='UTF-8'),collapse='\n')
+    nativeResponse<-Pj::mzPjRunPython(nativeCode,python=mode,timeout=90)
+    nativeTables<-Filter(function(x)identical(x$type,'Table'),nativeResponse$items)
+    stopifnot(length(nativeTables)>=3L,all(vapply(nativeTables,function(t)length(t$rows)>0L,logical(1))))
+    cat(mode,script,'native 1.2.0 examples full API PASSED\n')
+}
 # Exercise the complete current interaction lesson with the real embedded and
 # System Python API. Numerical reference tests run separately with statsmodels;
 # that reference package is not a runtime dependency of this helper.

@@ -1,5 +1,7 @@
 # Python libraries supplied by Pj
 
+> Current local update: native pj_stats_rust 1.2.0. See the [supplement](mzPj_native_statistics_1_2.md) and scripts 82–84; version notes below are historical.
+
 > **Pj 1.6.1 / jamovi 28.18 (18 November 2026).** The minimum is now
 > jamovi 28.18.0, inclusive. The official runtime includes the native SVG
 > document-save fix. Earlier advisories below describe the affected 28.17

@@ -4,6 +4,7 @@
 }
 
 .mzPj_pythonScript <- function(path, config) {
+    config$COLORSYS_FALLBACK <- .mzPj_readText(file.path(dirname(path), 'python', 'mzPj_colorsys.py'))
     if (is.null(config$BJ_MESSAGES)) config$BJ_MESSAGES <- .mzPj_bjMessages()
     config$MODULE_PYTHON_PATH <- normalizePath(file.path(dirname(path), 'python'), winslash='/', mustWork=FALSE)
     config$LIBRARY_CATALOG <- jsonlite::fromJSON(file.path(dirname(path),
@@ -42,7 +43,7 @@
 
 # 'timeout' e' il limite TOTALE per tutti i processi Python di questa funzione (0 = nessuno).
 # 'checkpoint' (opzionale) e' passato a .mzPj_runProcess() per poter annullare l'esecuzione.
-.mzPj_prepareLibraries <- function(path, pythonPath, flatpakExternal=FALSE, timeout=0L, checkpoint=NULL, deadline=NULL) {
+.mzPj_prepareLibraries <- function(path, pythonPath, flatpakExternal=FALSE, timeout=0L, checkpoint=NULL, deadline=NULL, mode='bundled') {
     if (is.null(deadline)) deadline <- .mzPj_processDeadline(timeout)
     # La cache appartiene all'interprete effettivo, anche quando gira sull'host Flatpak.
     catalog <- jsonlite::fromJSON(file.path(dirname(path), 'extdata',
@@ -59,7 +60,7 @@
         remaining <- .mzPj_remainingSeconds(deadline)
         result <- suppressWarnings(.mzPj_runProcess(pythonPath, args, bootstrap,
             viaFile=!flatpakExternal, timeout=remaining,
-            checkpoint=checkpoint))
+            checkpoint=checkpoint, mode=mode))
         status <- attr(result, 'status')
         if (identical(status, 124L))
             .mzPj_serviceError('Python stopped with exit status 124', 'timeout')
@@ -314,6 +315,33 @@
         # flatpak-spawn e' il comando eseguito dal runner processx.
         pythonPath <- '/usr/bin/flatpak-spawn'
 
+    } else if (os == 'Darwin') {
+        # PATH può iniziare con l'interprete di jamovi. Considerare anche le
+        # posizioni standard, risolvendo i link prima di escludere il bundle.
+        dirs <- strsplit(Sys.getenv('PATH'), .Platform$path.sep, fixed=TRUE)[[1]]
+        candidates <- unique(c(unname(Sys.which(c('python3', 'python'))),
+            unlist(lapply(c('python3', 'python'), function(name) file.path(dirs, name))),
+            '/opt/homebrew/bin/python3', '/usr/local/bin/python3',
+            '/Library/Frameworks/Python.framework/Versions/Current/bin/python3',
+            '/usr/bin/python3'))
+        candidates <- candidates[nzchar(candidates) & file.exists(candidates) & !dir.exists(candidates)]
+        candidates <- normalizePath(candidates, winslash='/', mustWork=TRUE)
+        bundled <- tryCatch(.mzPj_findMacPython(R.home()), error=function(e) NULL)
+        appRoot <- normalizePath(R.home(), winslash='/', mustWork=FALSE)
+        repeat {
+            parent <- dirname(appRoot)
+            if (basename(appRoot) == 'Contents' && grepl('\\.app$', basename(parent), ignore.case=TRUE)) {
+                appRoot <- paste0(parent, '/')
+                break
+            }
+            if (identical(parent, appRoot)) { appRoot <- ''; break }
+            appRoot <- parent
+        }
+        inApp <- grepl('(^|/)[^/]*jamovi[^/]*\\.app(/|$)', candidates, ignore.case=TRUE)
+        if (nzchar(appRoot)) inApp <- inApp | startsWith(candidates, appRoot)
+        if (length(bundled)) inApp <- inApp | candidates %in% normalizePath(bundled, winslash='/', mustWork=FALSE)
+        candidates <- candidates[!inApp]
+        if (length(candidates)) pythonPath <- candidates[1]
     } else {
         # Linux/macOS non-Flatpak
         pythonPath <- Sys.which('python3')

@@ -531,3 +531,11 @@ Word and PDF editions: [EN Word](docs/manuals/Pj_1.8.0_Libraries_EN.docx),
 [IT PDF](docs/manuals/Pj_1.8.0_Libraries_IT.pdf).
 Examples 78–81 cover the new helpers, model interpretation and size precedence.
 Native Svg/Image omit Html containers; the Rust backend remains 1.1.0.
+
+## Local native-statistics update
+
+The 28 November 2026 development update integrates pj_stats_rust1.2.0 and scripts
+82–84. See the [English supplement](docs/mzPj_native_statistics_1_2.md) and
+[Italian supplement](docs/mzPj_native_statistics_1_2_it.md). Existing published
+Pj1.8.0 release assets/manuals remain the previous edition until a new Pj release.
+Corresponding native source: https://github.com/MAgojam/pj_stats_rust.

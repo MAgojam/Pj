@@ -1,5 +1,9 @@
 # Librerie Python e grafici in Pj
 
+> **Aggiornamento locale Rust 1.2.0 — 28 novembre 2026.** Per le nuove API e gli
+> script 82–84 leggere il [supplemento](mzPj_native_statistics_1_2_it.md).
+> I DOCX/PDF 1.8.0 pubblicati rimangono l’edizione precedente con Rust 1.1.0.
+
 Pj 1.8.0, pj_stats_rust 1.1.0. Edizione del 23 novembre 2026.
 
 Guida pratica per usare librerie, helper grafici e backend statistico in Pj e Pjp. Include esempi riproducibili e limiti di interpretazione. Richiede jamovi 28.18.0 o successiva.

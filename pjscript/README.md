@@ -144,3 +144,13 @@ absent from Embedded. Loading an example is not an instruction to install packag
 Script 81 demonstrates four D3 views using self-contained synthetic hospital data.
 The CSV is `pjscript/data/81_barber_johnson_hospital.csv`. See the bilingual
 Barber–Johnson manuals for variables, formulas, period basis and reference scenarios.
+
+## Native statistics 1.2.0 — scripts 82–84
+
+Scripts 82–84 are self-contained synthetic tests for Embedded and System Python,
+without Service scripts or selected variables. They cover native inference/HC3,
+resampling/effects, multiple comparisons, robust descriptives and prospective
+power. The version table in script82 must show Rust1.2.0. See
+[the supplement](../docs/mzPj_native_statistics_1_2.md) for expected results and
+interpretation. No dataset is modified. The native library source is public at
+https://github.com/MAgojam/pj_stats_rust.

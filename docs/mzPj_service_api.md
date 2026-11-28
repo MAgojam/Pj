@@ -1,20 +1,23 @@
 # Use Python in another jamovi module through Pj
 
+Current reference: Pj **1.8.0**, public service **API 1**, jamovi **28.18.0+**.
+The versioned sections below identify when features were introduced; they do not
+refer to an unreleased candidate. MetaPj is a separate consumer example, not a Pj dependency.
+
 ## Try the API directly from Rj
 
 Three R examples in [rjusepj](../rjusepj/README.md) separate library/calculation
 checks from native Tables and Python-generated Chart.js, D3 and Plotly graphics.
 See the [Italian guide](mzPj_rj_api_it.md). Use jamovi R in distributed Rj/Rj+;
 examples 01/02 use default Embedded, while 03 explicitly requests System Python
-with pandas/Matplotlib already available. NumPy is also present in jamovi Embedded. The updated Pj 1.6.0 candidate
-includes a shared Rj-specific adapter using its existing Results root. Rj is
-unchanged. Other modules retain their own .b.R/.r.yaml mapping.
+with pandas/Matplotlib already available. NumPy is also present in jamovi Embedded. Since Pj 1.6.0, the module
+includes a shared Rj-specific adapter using its existing Results root. This adapter does not require a change to Rj. Other modules retain their own .b.R/.r.yaml mapping.
 Browser-generated Image capture for D3/Chart.js/Plotly is specific to Pj/Pjp;
 service callers can supply ready PNG bytes through mzpjShowImage instead.
 
 ## External data and dataset transformations
 
-The 1.6.0 candidate exposes sorting, column order/combination, wide/long and
+Since Pj 1.6.0 the module exposes sorting, column order/combination, wide/long and
 validated merge helpers. See the [dataext guide](mzPj_dataext.md).
 API1 scripts receive an initially empty `dataext`. If populated, an optional
 `omv_export` response contains `filename`, base64 `content`, dimensions and a
@@ -28,7 +31,7 @@ save dialog is opened by an API call. Explicit `mzpjWriteOmv(path, ...)`, Output
 all existing result types, cancellation and timeout contracts remain available.
 API1 stays version 1.
 
-## OMV helpers in the 1.6.0 candidate
+## OMV helpers since Pj 1.6.0
 
 Python code passed to `mzPjRunPython()` can call `mzpjReadOmv()` and
 `mzpjWriteOmv()` directly, without a Service script. See the
@@ -39,7 +42,9 @@ unchanged. Files are accessed by the selected interpreter; the calling module
 must choose accessible paths and handle errors. Writing an OMV neither changes
 the current jamovi dataset nor creates results in the caller.
 
-> **Compatibility advisory — 5 November 2026.** On jamovi 28.17.0.0,
+> **Historical compatibility advisory — jamovi 28.17.** Current Pj requires jamovi
+> 28.18.0 or later, whose native Svg document-save fix supersedes this blocker.
+> On the earlier jamovi 28.17.0.0,
 > native Svg results can prevent saving the `.omv` document
 > (`DataSetModel.instance_path` error), reproduced on Windows and Linux.
 > This affects D3 `result_type='svg'`, Chart.js/Plotly `static=True`, and service
@@ -391,3 +396,12 @@ Those laboratories are not included in the repository or JMO. Platform checks,
 source provenance and actual test results belong to release notes; a build alone
 is not desktop GUI approval. Test cross-module discovery, Python packages and
 lifecycle in Windows, Linux Flatpak, Intel Mac and Apple Silicon where supported.
+
+## 9. Planned cross-chart interactions
+
+After Pj is accepted into the jamovi Library, plan public helpers for linked
+study/row selection across separate graphics, initially forest–funnel. Existing
+paired/interaction explorers link their own panels; API 1 does not currently
+provide generic cross-result linking. The maintainer deferred that work during
+MetaPj development. See the [roadmap](ROADMAP_INTERAZIONI_GRAFICI_IT.md)
+for identity, selection, lifecycle, resource-sharing and validation requirements.

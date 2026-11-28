@@ -31,6 +31,8 @@ version <- read.dcf(file.path(root,'DESCRIPTION'),fields='Version')[1,1]
 stopifnot(grepl('^[0-9]+\\.[0-9]+\\.[0-9]+$',version))
 package <- file.path(root,paste0('Pj_',version,'.jmo'))
 stopifnot(file.exists(package))
+stopifnot(system2(Sys.which('python3'),c(shQuote(file.path(root,'.github/scripts/finalize-jmo.py')),
+    shQuote(package), '--report', shQuote(file.path(out,'jmo-packaging.json'))))==0L)
 dest <- file.path(out,paste0('Pj_',version,'_macos_',Sys.getenv('EXPECTED_ARCH'),'_jamovi28.18.jmo'))
 stopifnot(file.copy(package,dest,overwrite=FALSE))
 writeLines(c(paste('R:',R.version.string),paste('Platform:',R.version$platform),
