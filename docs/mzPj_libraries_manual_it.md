@@ -565,7 +565,7 @@ e [lmer](https://lme4.github.io/lme4/reference/lmer.html).
 
 Possibile sviluppo successivo: LMM gaussiano ML/REML con intercetta casuale,
 poi pendenza casuale, diagnostica/predizioni e successivamente modelli misti
-multivariati. **Non sono implementati** nella libreria1.1.0; non si riciclano
+multivariati. **Non sono implementati** nella libreria 1.2.0; non si riciclano
 per essi i df e i test F del GLM attuale.
 
 
@@ -589,9 +589,9 @@ La tabella riporta il test multivariato di Time. Ogni riga valuta il proprio pro
 
 ## 7 Verifica dei risultati e compatibilità
 
-Il requisito minimo è jamovi 28.18.0 inclusa. Pj 1.7.0 è destinato a Windows x64, Linux x64, macOS Intel e Apple Silicon. L’autore ha confermato le prove visive su Windows e Ubuntu 26.04 WSL2 nei due Python. Le build macOS e i pacchetti finali richiedono controlli propri; un test numerico non certifica la GUI macOS.
+Il requisito minimo è jamovi 28.18.0 inclusa. Pj 1.9.0 è destinato a Windows x64, Linux x64, macOS Intel e Apple Silicon. L’autore ha confermato le prove visive su Windows e Ubuntu 26.04 WSL2 nei due Python. Le build macOS e i pacchetti finali richiedono controlli propri; un test numerico non certifica la GUI macOS.
 
-La libreria RM conserva 24 disegni di riferimento R e 2.405 confronti numerici. Il backend Rust non è stato modificato. Controllare la versione del modulo e il Python selezionato prima di diagnosticare funzioni o dipendenze mancanti. Le versioni delle librerie sono quelle del catalogo distribuito, non aggiornamenti automatici upstream.
+La libreria RM conserva 24 disegni di riferimento R e 2.405 confronti numerici. La versione nativa 1.2.0 supera inoltre 30 test unitari Rust e 90 test Python sui quattro target; dati di riferimento e validazione numerica sono nel progetto nativo pubblico. Controllare la versione del modulo e il Python selezionato prima di diagnosticare funzioni o dipendenze mancanti. Le versioni delle librerie sono quelle del catalogo distribuito, non aggiornamenti automatici upstream.
 
 ## 8 Riferimenti e materiali di lavoro
 

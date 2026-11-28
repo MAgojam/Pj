@@ -575,7 +575,7 @@ ML/REML, random effects, covariance structure and missing-row handling.
 
 Proposed future native work: Gaussian random-intercept ML/REML, then random
 slopes, covariance diagnostics and prediction; multivariate mixed models later.
-These are **not implemented** in native 1.1.0. Test statistics/df approximations
+These are **not implemented** in native 1.2.0. Test statistics/df approximations
 for mixed models require their own validation and are not borrowed from this GLM.
 
 
@@ -599,9 +599,9 @@ The table reports the multivariate Time test. Each row tests its own profile and
 
 ## 7 Checking results and compatibility
 
-The minimum is jamovi 28.18.0 inclusive. Pj 1.7.0 targets Windows x64, Linux x64, macOS Intel and Apple Silicon. The author accepted visual tests on Windows and Ubuntu 26.04 WSL2 with both Python interpreters. macOS builds and final packages require their own checks; numerical tests do not certify the macOS GUI.
+The minimum is jamovi 28.18.0 inclusive. Pj 1.9.0 targets Windows x64, Linux x64, macOS Intel and Apple Silicon. The author accepted visual tests on Windows and Ubuntu 26.04 WSL2 with both Python interpreters. macOS builds and final packages require their own checks; numerical tests do not certify the macOS GUI.
 
-The RM library retains 24 independent R reference designs and 2,405 numerical comparisons. The Rust backend is unchanged. Check the installed module version and selected Python before diagnosing missing functions or dependencies. Library versions follow the supplied catalog rather than automatically tracking upstream releases.
+The RM library retains 24 independent R reference designs and 2,405 numerical comparisons. Native 1.2.0 also passes 30 Rust unit tests and 90 Python tests on all four targets; see the public native project for reference datasets and numerical validation. Check the installed module version and selected Python before diagnosing missing functions or dependencies. Library versions follow the supplied catalog rather than automatically tracking upstream releases.
 
 ## 8 References and working material
 
