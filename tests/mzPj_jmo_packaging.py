@@ -20,4 +20,23 @@ class Packaging(unittest.TestCase):
             p=pathlib.Path(d)/'test.jmo';self.fixture(p,True);before=p.read_bytes()
             with self.assertRaises(ValueError):module.finalize(p)
             self.assertEqual(p.read_bytes(),before)
+    def test_missing_ribbon_svg_is_copied_without_changing_binary(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d)/'test.jmo';self.fixture(p)
+            with zipfile.ZipFile(p,'a') as z:z.writestr('Pj/jamovi.yaml','menuIcons:\n  Python: analysis-pj.svg\n')
+            icon=ROOT/'jamovi/analysis-pj.svg'
+            self.assertEqual(module.finalize(p,icon)['addedRibbonResources'],['Pj/analysis-pj.svg'])
+            with zipfile.ZipFile(p) as z:
+                self.assertEqual(z.read('Pj/analysis-pj.svg'),icon.read_bytes())
+                self.assertEqual(z.read('Pj/R/Pj/python/native.so'),b'unchanged binary')
+            before=p.read_bytes();module.finalize(p,icon);self.assertEqual(before,p.read_bytes())
+    def test_different_ribbon_svg_aborts_without_modification(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d)/'test.jmo';self.fixture(p)
+            with zipfile.ZipFile(p,'a') as z:
+                z.writestr('Pj/jamovi.yaml','menuIcons:\n  Python: analysis-pj.svg\n')
+                z.writestr('Pj/analysis-pj.svg',b'different')
+            before=p.read_bytes()
+            with self.assertRaises(ValueError):module.finalize(p,ROOT/'jamovi/analysis-pj.svg')
+            self.assertEqual(before,p.read_bytes())
 if __name__=='__main__':unittest.main()
