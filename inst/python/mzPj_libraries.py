@@ -11,6 +11,28 @@ _pj_library_error = globals().get('_pj_library_error', '')
 _pj_library_active = set()
 
 
+def _pj_ensure_colorsys():
+    # Alcune distribuzioni jamovi macOS omettono questo modulo dello stdlib.
+    # Conservare qualsiasi implementazione reale; non mascherarne errori interni.
+    import sys
+    import types
+    try:
+        return _pj_lib_import.import_module('colorsys')
+    except ModuleNotFoundError as error:
+        if error.name != 'colorsys':
+            raise
+    source = globals().get('_pj_colorsys_fallback_source', '')
+    if not source:
+        raise ImportError('Pj colorsys fallback resource is unavailable. Reinstall Pj.')
+    module = types.ModuleType('colorsys')
+    module.__file__ = '<Pj colorsys fallback: CPython 3.11.9>'
+    exec(compile(source, module.__file__, 'exec'), module.__dict__)
+    # Il processo Python appartiene a questa chiamata Pj; nessun cambiamento
+    # allo stdlib installato, all'ambiente R o al processo Python di jamovi.
+    sys.modules['colorsys'] = module
+    return module
+
+
 def _pj_library_bootstrap(catalog, archive=None):
     # Il primo passaggio trasferisce solo il catalogo; lo ZIP serve su cache miss.
     import hashlib
@@ -221,6 +243,8 @@ def mzpjUseLibrary(name, source='bundled'):
             raise RuntimeError(current + ' was already imported from another source. '
                                'Choose its source before importing it, then run the script again.')
     if source == 'bundled':
+        if 'mpmath' in selected:
+            _pj_ensure_colorsys()
         _pj_library_active.update(selected - reused)
         if _pj_library_finder not in sys.meta_path:
             sys.meta_path.insert(0, _pj_library_finder)

@@ -187,7 +187,7 @@ PjClass <- R6::R6Class(
             else
                 private$.findPython()
             libraries <- .mzPj_prepareLibraries(scriptPath, pythonPath, flatpakExternal,
-                checkpoint=function() private$.checkpoint(flush=FALSE))
+                checkpoint=function() private$.checkpoint(flush=FALSE), mode=self$options$python)
             script <- .mzPj_pythonScript(scriptPath, list(
                 BJ_MESSAGES=.mzPj_bjMessages(self),
                 LIBRARY_PATH=libraries$path, LIBRARY_ERROR=libraries$error,
@@ -227,7 +227,7 @@ PjClass <- R6::R6Class(
                 args=pythonArgs,
                 script=script,
                 viaFile=!flatpakExternal,
-                checkpoint=function() private$.checkpoint(flush=FALSE))
+                checkpoint=function() private$.checkpoint(flush=FALSE), mode=self$options$python)
 
             # Pjp eredita lo stesso percorso; il controllo vale solo per Linux Flatpak esterno.
             flatpakError <- .mzPj_flatpakHostError(result, flatpakExternal)

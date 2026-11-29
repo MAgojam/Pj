@@ -66,7 +66,7 @@ mzPjRunPython <- function(code, data=data.frame(), python=c('jamovi', 'system'),
         writeBin(charToRaw(enc2utf8(service_code)),servicePath)
     } else servicePath <- ''
     libraries <- tryCatch(.mzPj_prepareLibraries(scriptPath, executable, host,
-            deadline=deadline, checkpoint=checkpoint),
+            deadline=deadline, checkpoint=checkpoint, mode=mode),
         error=function(e) {
             # La condizione di riavvio di jamovi (code 'restart') deve risalire al chiamante.
             if (identical(e$code, 'restart')) stop(e)
@@ -86,7 +86,7 @@ mzPjRunPython <- function(code, data=data.frame(), python=c('jamovi', 'system'),
         PYTHON_MODE=mode, SAVECOLUMNS=tolower(as.character(return_columns))))
     args <- if(host)c('--host','--directory=/tmp','/usr/bin/python3','-') else '-'
     raw <- tryCatch(suppressWarnings(.mzPj_runProcess(executable,args,script,viaFile=!host,
-            timeout=.mzPj_remainingSeconds(deadline),checkpoint=checkpoint)),
+            timeout=.mzPj_remainingSeconds(deadline),checkpoint=checkpoint, mode=mode)),
         error=function(e) {
             if (identical(e$code, 'restart')) stop(e)
             if (inherits(e, 'mzPjServiceError')) stop(e)

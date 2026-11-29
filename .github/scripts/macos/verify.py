@@ -26,6 +26,7 @@ with zipfile.ZipFile(artifact) as z, tempfile.TemporaryDirectory() as temporary:
     assert 'apple-darwin' in runtime
     assert ('aarch64' if arch=='arm64' else 'x86_64') in runtime
     meta=z.read('Pj/jamovi.yaml').decode()
+    assert z.read('Pj/analysis-pj.svg')==(root/'jamovi/analysis-pj.svg').read_bytes()
     assert re.search(r'minApp:\s*[\"\']?28\.18\.0',meta) and version in meta
     datasets=re.findall(r'^\s+path:\s*(\S+\.omv)\s*$',meta,re.M)
     assert len(datasets)==5

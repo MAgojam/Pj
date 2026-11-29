@@ -1215,3 +1215,8 @@ mzpjShowBarberJohnson(dataset, *, name=None, width=None, height=None,
 ```
 
 Quattro viste ospedaliere con durata per riga e soglie configurabili. Opzioni, dizionario dati, formule, esempi e limiti: [manuale Barber–Johnson](mzPj_barber_johnson_it.md). Esempio completo: `pjscript/81_barber_johnson.py`.
+
+
+## Backend nativo 1.2.0 — Pj 1.9.0
+
+Le 73 API native e gli esempi 82–84 sono descritti nel [manuale completo](mzPj_libraries_manual_it.md), capitoli 4 e 11–12. Importare `pj_stats_rust` come `rust`; queste funzioni non ricevono il prefisso mzpj. I valori restituiti non sono arrotondati.

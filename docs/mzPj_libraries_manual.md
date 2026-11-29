@@ -1,6 +1,6 @@
 # Python libraries and graphics in Pj
 
-Pj 1.8.0, pj_stats_rust 1.1.0. Edition of 23 November 2026.
+Pj 1.9.0, pj_stats_rust 1.2.0. Edition of 28 November 2026.
 
 A practical guide to libraries, graphic helpers and the statistical backend in Pj and Pjp. Includes reproducible examples and interpretation limits. Requires jamovi 28.18.0 or later.
 
@@ -410,7 +410,7 @@ rust.rm_mancova(misure, covariate, gruppi=None, livelli=None, missing='listwise'
 
 Multiple repeated outcomes and one or more subject covariates; full-row listwise deletion shared across outcomes.
 
-For bootstrap, alpha is the probability excluded from the interval: alpha=0.05 produces a 95 percent percentile interval. A seed reproduces results in the same backend version. The limit is one billion sampled values per call. Median bootstrap is more expensive than mean bootstrap and does not produce BCa intervals. Inspect expected contingency counts: an asymptotic p-value does not replace Fisher in sparse tables.
+For bootstrap, alpha is the probability excluded from the interval: alpha=0.05 produces a 95 percent percentile interval. A seed reproduces results in the same backend version. The limit is one billion sampled values per call. These historical bootstrap functions use percentile intervals; the new bootstrap_ci and bootstrap_confronto also support BCa (chapter 11). Inspect expected contingency counts: an asymptotic p-value does not replace Fisher in sparse tables.
 
 ## 5 Worked example from description to result
 
@@ -575,7 +575,7 @@ ML/REML, random effects, covariance structure and missing-row handling.
 
 Proposed future native work: Gaussian random-intercept ML/REML, then random
 slopes, covariance diagnostics and prediction; multivariate mixed models later.
-These are **not implemented** in native 1.1.0. Test statistics/df approximations
+These are **not implemented** in native 1.2.0. Test statistics/df approximations
 for mixed models require their own validation and are not borrowed from this GLM.
 
 
@@ -599,9 +599,9 @@ The table reports the multivariate Time test. Each row tests its own profile and
 
 ## 7 Checking results and compatibility
 
-The minimum is jamovi 28.18.0 inclusive. Pj 1.7.0 targets Windows x64, Linux x64, macOS Intel and Apple Silicon. The author accepted visual tests on Windows and Ubuntu 26.04 WSL2 with both Python interpreters. macOS builds and final packages require their own checks; numerical tests do not certify the macOS GUI.
+The minimum is jamovi 28.18.0 inclusive. Pj 1.9.0 targets Windows x64, Linux x64, macOS Intel and Apple Silicon. The author accepted visual tests on Windows and Ubuntu 26.04 WSL2 with both Python interpreters. macOS builds and final packages require their own checks; numerical tests do not certify the macOS GUI.
 
-The RM library retains 24 independent R reference designs and 2,405 numerical comparisons. The Rust backend is unchanged. Check the installed module version and selected Python before diagnosing missing functions or dependencies. Library versions follow the supplied catalog rather than automatically tracking upstream releases.
+The RM library retains 24 independent R reference designs and 2,405 numerical comparisons. Native 1.2.0 also passes 30 Rust unit tests and 90 Python tests on all four targets; see the public native project for reference datasets and numerical validation. Check the installed module version and selected Python before diagnosing missing functions or dependencies. Library versions follow the supplied catalog rather than automatically tracking upstream releases.
 
 ## 8 References and working material
 
@@ -618,7 +618,7 @@ Examples 71, 72 and 73 are in the repository pjscript directory. The complete Pj
 Pj includes offline JavaScript engines D3, Plotly and Chart.js. Their Pj helpers
 create results without installing their Python packages. Shared mzGraphics
 renderers provide the D3 and Plotly presentation; statistical preparation remains
-in the Python helper. pj_stats_rust 1.1.0 is unchanged in this release.
+in the Python helper. This graphics helper does not use the native backend; Pj 1.9.0 separately updates that backend to 1.2.0.
 
 ### Choose the result and its dimensions
 
@@ -920,3 +920,373 @@ to this hospital helper. All supplied hospital data are synthetic.
 #### Dimensions and Linux compatibility
 
 On some Linux installations the native Svg/Image resize handle appears at the lower left and may be unresponsive. Use the function’s `width` and `height`, or global Popup dimensions when those arguments are omitted. Explicit arguments take precedence. Script 81 already supplies dimensions; omit them to test global values. Image resizing preserves other figures and tables without executing Python again.
+
+
+## 11 New native APIs in Pj 1.9.0
+
+Import in Pj/Pjp with `import pj_stats_rust as rust`. Raw results retain floating-point precision; round only when displaying them. Examples 82–84 require no Service file and do not modify data or dataext.
+
+### Data and missing observations
+
+Native vector functions require finite observations unless they explicitly document a missing-data policy. Filter paired inputs, predictors and outcomes together: separate deletion breaks row alignment. `rust.pj_helpers.casi_completi(columns, groups)` returns cleaned columns, groups and original indices without modifying inputs. Numeric NaN and None are missing; the text category `"nan"` remains a category. `colonne_numeriche` excludes NaNs from the valid-value quota denominator; `etichette_en` preserves user-supplied labels.
+
+### Distribution functions
+
+`normale_cdf/sf/quantile`, `t_cdf/sf/quantile(x, df)`, `chi2_cdf/sf/quantile(x, df)` and `f_cdf/sf/quantile(x, df1, df2)` accept a scalar or list as their first argument. Use sf for a right tail instead of subtracting a CDF close to one. Quantiles accept probabilities between zero and one. `nct_cdf` and `ncf_cdf` add noncentral t and F distributions. These operations do not require SciPy; they do not replace every scipy.stats facility.
+
+```python
+import pj_stats_rust as rust
+right_tail = rust.normale_sf([1.96, 3.0, 8.0])
+critical = rust.t_quantile(.975, 20)
+```
+
+### Contingency tables
+
+```python
+fisher = rust.fisher_esatto([[10, 3], [2, 15]])
+```
+
+Rows represent groups and columns outcome/non-outcome; their ordering determines the odds-ratio direction. Fisher returns a conditional maximum-likelihood OR and exact conditional interval, rather than the cross-product OR and Wald interval provided by `associazione_tabella`. Counts, representability and hypergeometric support have explicit computational limits.
+
+`mcnemar` is for paired binary observations and also reports the exact discordant-pair p-value. `chi2_yates` applies continuity correction to Pearson's 2-by-2 test. `g_test` optionally applies Williams' correction. Historical `contingenza` remains asymptotic Pearson chi-square; small expected counts do not automatically select an exact test.
+
+### Multiple regression and assumptions
+
+```python
+fit = rust.regressione_multipla(
+    y, [age, baseline], nomi=['Age', 'Baseline'], diagnostica=True)
+```
+
+Predictors are a list of columns aligned with y. An intercept is included by default. Classical and HC3 coefficient SEs, tests and intervals are separate; outputs include R-squared, adjusted R-squared, the model F test, VIFs and optional leverage/residual/Cook diagnostics. HC3 does not correct a misspecified mean model or dependence between subjects. A non-estimable or collinear design raises an error.
+
+`shapiro_wilk` supports 3–5000 observations. `levene(groups, centro='median')` uses Brown–Forsythe centring. These are diagnostics, not general certificates of model adequacy; tests applied to fitted residuals are exploratory.
+
+### Rank tests and effect sizes
+
+Wilcoxon signed-rank accepts paired data or differences, two-sided/one-sided alternatives and Wilcox/Pratt zero handling. Exact inference has explicit limits and excludes ties: inspect the returned exact flag. Kruskal–Wallis and Dunn post-hoc comparisons correct for tied ranks. Kendall supports tau-b and tau-c. Historical Mann–Whitney and Spearman p-values remain asymptotic.
+
+Independent Hedges g uses pooled SD and the J correction; its interval inverts a noncentral t distribution under a common-variance normal model. Paired Hedges gz uses the SD of differences and has a different standardiser. Cliff delta estimates a dominance-probability difference with a Feng–Cliff interval. Independent rank-biserial has the same point estimate as delta but its own asymptotic Fisher interval; paired rank-biserial uses signed ranks. These rank intervals are not exact distribution-free intervals, especially for small samples or effects near plus/minus one.
+
+### Resampling
+
+```python
+r = rust.bootstrap_confronto(
+    a, b, statistica='diff_medie', n_reps=5000,
+    metodo='bca', seed=83, n_thread=2)
+p = rust.test_permutazione(
+    a, b, n_perm=5000, seed=83, esatto=False)
+```
+
+`bootstrap_ci` supports mean, median, variance and SD with percentile, basic or BCa intervals. `bootstrap_confronto` supports differences of means/medians and ratios of means; undefined denominators or BCa calculations raise errors. Use `bootstrap_correlazione` for correlation. Replicates are deterministic by seed and replicate index, including across thread counts. BCa jackknife work grows with the input: respect documented work limits.
+
+Independent permutations require exchangeability under the null. Paired permutations use sign-flipped differences with the associated symmetry assumptions. Exact enumeration has explicit limits; Monte Carlo uses (b+1)/(B+1) and reports p_se. Historical bootstrap_media and bootstrap_statistica retain their previous generators and seed streams.
+
+### Many outcomes and robust descriptives
+
+```python
+rows = rust.ttest_colonne(
+    {'Outcome': [1, 4, 3, 7, 2, None, 8, 9, 5, 10]},
+    ['A']*5 + ['B']*5, 'A', 'B', metodo_p='holm', n_thread=2)
+extra = rust.descrittive_extra([1, 2, 2, 4, 5, 8, 20], trim=.2)
+```
+
+Column t tests compare two independent groups, using Welch by default or pooled Student with var_uguali=True. Dictionary insertion order is preserved. None/NaN are omitted within each column without shifting group membership; other groups do not enter the selected comparison. A non-estimable column retains an error row with None p/CI. Multiplicity correction counts valid tests only; confidence intervals remain unadjusted. Infinity is an error, not a missing observation.
+
+Trimming removes floor(n*trim) values from each tail; Winsorisation replaces them with the retained boundary values. The mode list can contain several values or be empty when all values differ. The population-median interval uses binomial order statistics, with discrete coverage at least the requested level under the continuous-population model. Ties may make it conservative. If n cannot support a bounded interval, None endpoints, ci_bounded=False, ci_rank=0 and ci_coverage=1 indicate an unbounded interval; an under-covering finite interval is not labelled 95 percent.
+
+### Multiple comparisons and prospective power
+
+Tukey–Kramer supports unequal group sizes using a pooled MSE. Games–Howell uses pair-specific Welch SEs and degrees of freedom. Both return all pairwise group1-minus-group2 differences, SE, df, q, family-adjusted p and intervals. Do not apply Holm again. A preliminary significant ANOVA is not imposed.
+
+Studentized-range CDF/quantile use numerical integration of the normal/chi-square definition, with 2–100 groups and df at least one or positive infinity. Quantiles are more expensive than a normal quantile; avoid unnecessary calls inside large loops.
+
+```python
+power = rust.potenza_t(40, .5)
+plan = rust.numerosita_t(.5, potenza=.8)
+anova_plan = rust.numerosita_anova(4, .25, potenza=.8)
+```
+
+Power is prospective, not observed post-hoc power. Independent t assumes equal group sizes and a common SD; n is per group and effect is delta/SD. For paired t, n is pairs and effect is delta/SD of differences. The one-sample option uses tipo='singolo'. Two-sided power includes both tails; directional alternatives respect the effect sign. One-way ANOVA assumes balanced groups, Cohen f and a fixed-effects model.
+
+Sample-size functions return the smallest integer reaching the target and the preceding integer's power, with a search limit of ten million. No automatic allowance is made for attrition, clustering, multiplicity, Welch or longitudinal designs.
+
+## 12 New native function signatures
+
+The following 47 functions extend the previous 26 APIs. Signatures are extracted from backend 1.2.0; import pj_stats_rust as rust. Chapter 11 explains usage and limits.
+
+```python
+rust.associazione_tabella(conteggi, livello=0.95)
+```
+
+```python
+rust.bootstrap_ci(
+    dati,
+    statistica='media',
+    n_reps=10000,
+    alpha=0.05,
+    seed=123456789,
+    metodo='bca',
+    n_thread=None,
+)
+```
+
+```python
+rust.bootstrap_confronto(
+    g1,
+    g2,
+    statistica='diff_medie',
+    n_reps=10000,
+    alpha=0.05,
+    seed=123456789,
+    metodo='bca',
+    n_thread=None,
+)
+```
+
+```python
+rust.bootstrap_correlazione(
+    x,
+    y,
+    n_reps=10000,
+    alpha=0.05,
+    seed=123456789,
+    metodo='bca',
+    n_thread=None,
+    tipo='pearson',
+)
+```
+
+```python
+rust.chi2_cdf(x, df)
+```
+
+```python
+rust.chi2_quantile(p, df)
+```
+
+```python
+rust.chi2_sf(x, df)
+```
+
+```python
+rust.chi2_yates(conteggi)
+```
+
+```python
+rust.cliff_delta(g1, g2, livello=0.95)
+```
+
+```python
+rust.descrittive_extra(dati, trim=0.2, alpha=0.05)
+```
+
+```python
+rust.dunn_posthoc(gruppi, nomi=None, correzione_p='holm')
+```
+
+```python
+rust.effetto_hedges(g1, g2, livello=0.95)
+```
+
+```python
+rust.effetto_hedges_appaiato(prima, dopo, livello=0.95)
+```
+
+```python
+rust.f_cdf(x, df1, df2)
+```
+
+```python
+rust.f_quantile(p, df1, df2)
+```
+
+```python
+rust.f_sf(x, df1, df2)
+```
+
+```python
+rust.fisher_esatto(conteggi, alternativa='two-sided', livello=0.95)
+```
+
+```python
+rust.g_test(conteggi, williams=False)
+```
+
+```python
+rust.games_howell(gruppi, labels=None, alpha=0.05)
+```
+
+```python
+rust.kendall_tau(x, y, variante='b')
+```
+
+```python
+rust.kruskal_wallis(gruppi, nomi=None, post_hoc=False, correzione_p='holm')
+```
+
+```python
+rust.levene(gruppi, centro='median')
+```
+
+```python
+rust.mcnemar(conteggi, correzione=True)
+```
+
+```python
+rust.ncf_cdf(x, df1, df2, ncp)
+```
+
+```python
+rust.nct_cdf(x, df, ncp)
+```
+
+```python
+rust.normale_cdf(x)
+```
+
+```python
+rust.normale_quantile(p)
+```
+
+```python
+rust.normale_sf(x)
+```
+
+```python
+rust.numerosita_anova(k, effetto_f, potenza=0.8, alpha=0.05)
+```
+
+```python
+rust.numerosita_t(
+    effetto,
+    potenza=0.8,
+    tipo='indipendenti',
+    alpha=0.05,
+    alternativa='two-sided',
+)
+```
+
+```python
+rust.potenza_anova(k, n, effetto_f, alpha=0.05)
+```
+
+```python
+rust.potenza_t(
+    n,
+    effetto,
+    tipo='indipendenti',
+    alpha=0.05,
+    alternativa='two-sided',
+)
+```
+
+```python
+rust.range_studentizzato_cdf(q, k, df)
+```
+
+```python
+rust.range_studentizzato_quantile(p, k, df)
+```
+
+```python
+rust.rank_biserial(g1, g2, livello=0.95)
+```
+
+```python
+rust.rank_biserial_appaiato(prima, dopo, livello=0.95)
+```
+
+```python
+rust.regressione_multipla(
+    y,
+    x,
+    nomi=None,
+    intercetta=True,
+    livello=0.95,
+    diagnostica=False,
+)
+```
+
+```python
+rust.shapiro_wilk(dati)
+```
+
+```python
+rust.t_cdf(x, df)
+```
+
+```python
+rust.t_quantile(p, df)
+```
+
+```python
+rust.t_sf(x, df)
+```
+
+```python
+rust.test_permutazione(
+    g1,
+    g2,
+    statistica='diff_medie',
+    n_perm=10000,
+    alternativa='two-sided',
+    seed=123456789,
+    n_thread=None,
+    esatto=None,
+)
+```
+
+```python
+rust.test_permutazione_appaiato(
+    prima,
+    dopo,
+    statistica='media',
+    n_perm=10000,
+    alternativa='two-sided',
+    seed=123456789,
+    n_thread=None,
+    esatto=None,
+)
+```
+
+```python
+rust.test_permutazione_correlazione(
+    x,
+    y,
+    n_perm=10000,
+    alternativa='two-sided',
+    seed=123456789,
+    n_thread=None,
+    metodo='pearson',
+    esatto=None,
+)
+```
+
+```python
+rust.ttest_colonne(
+    colonne,
+    gruppi,
+    gruppo1,
+    gruppo2,
+    var_uguali=False,
+    metodo_p='holm',
+    alpha=0.05,
+    n_thread=None,
+)
+```
+
+```python
+rust.tukey_hsd(gruppi, labels=None, alpha=0.05)
+```
+
+```python
+rust.wilcoxon_signed_rank(
+    x,
+    y=None,
+    alternativa='two-sided',
+    zero_method='wilcox',
+    correzione=True,
+)
+```
+
+Public source and validation references: [pj_stats_rust](https://github.com/MAgojam/pj_stats_rust), [VALIDATION.md](https://github.com/MAgojam/pj_stats_rust/blob/main/VALIDATION.md).

@@ -27,8 +27,19 @@
 # Restituisce stdout/stderr fusi e attr(status) soltanto per uscite non nulle.
 # System Python Flatpak legge stdin da un descrittore gia' aperto nel sandbox:
 # nessun percorso temporaneo deve essere risolto sul filesystem dell'host.
+.mzPj_pythonProcessEnv <- function(mode=c('bundled', 'external')) {
+    mode <- match.arg(mode)
+    if (mode == 'bundled') return(NULL)
+    # Solo il processo figlio: un Python esterno non deve leggere lo stdlib
+    # dell'interprete incorporato in jamovi. L'ambiente del chiamante resta intatto.
+    environment <- Sys.getenv()
+    # processx distribuito con jamovi richiede un vettore completo senza NA.
+    environment[!names(environment) %in% c('PYTHONHOME', 'PYTHONPATH')]
+}
+
 .mzPj_runProcess <- function(command, args, script, viaFile=TRUE, timeout=0,
-                             checkpoint=NULL) {
+                             checkpoint=NULL, mode=c('bundled', 'external')) {
+    mode <- match.arg(mode)
     host <- !isTRUE(viaFile)
     # processx e' una dipendenza dichiarata: non degradare silenziosamente
     # un'esecuzione cancellabile se l'installazione del modulo e' incompleta.
@@ -98,6 +109,7 @@
     } else c('-X', 'utf8', pythonArgs,
              normalizePath(scriptFile, winslash='/', mustWork=TRUE))
     process <- processx::process$new(command, launchArgs,
+        env=.mzPj_pythonProcessEnv(mode),
         stdin=if(host)scriptFile else NULL,
         stdout='|', stderr='2>&1', cleanup_tree=TRUE, encoding='UTF-8',
         # Funzione nativa processx: su Linux ferma il launcher anche se muore R.

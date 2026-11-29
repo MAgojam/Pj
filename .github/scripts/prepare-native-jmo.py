@@ -1,6 +1,7 @@
 """Select a precompiled native backend for a disposable JMO build checkout.
 
-The unfinished Rust source project is local-only and is not needed here.
+Native sources are public at https://github.com/MAgojam/pj_stats_rust.
+This packaging step selects an already built and tested platform artifact.
 Foreign platform directories are moved aside, never packaged or deleted.
 """
 import argparse
