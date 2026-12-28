@@ -13,8 +13,8 @@ const initPythonSelector = require('./mzPj_python_selector');
 const runEditor = require('./mzPj_editor_run');
 const placeServiceHeader = require('./mzPj_service_header');
 const SuggestIcons = require('./suggesticons');
-// Sostituito dal compilatore leggendo 0000.yaml e verificando DESCRIPTION.
-const moduleVersion = '__MZPJ_MODULE_VERSION__';
+// JSON leggibile sia da Browserify sia da esbuild; verificato contro i metadati.
+const moduleVersion = require('./mzPj_version.json');
 
 function arrayEquals(a, b) {
     return Array.isArray(a) &&

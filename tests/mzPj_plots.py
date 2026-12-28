@@ -24,6 +24,8 @@ def runner():
     source = source.replace('{{MZPJ_CONFIG}}', base64.b64encode(json.dumps(config).encode()).decode(), 1)
     namespace = {'__name__': 'mzPj_plot_test'}
     exec(compile(source, 'remote.py', 'exec'), namespace)
+    from mzPj_numeric_support import use_library
+    namespace['mzpjUseLibrary'] = use_library
     return namespace
 
 

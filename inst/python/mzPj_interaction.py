@@ -1,15 +1,12 @@
-"""OLS moderation with shared two-panel rendering; numerical work stays in Python."""
+"""Moderazione OLS/HC3 con motore portabile e rendering condiviso dei pannelli."""
 
 def _pj_interaction_fit(dataset, x, y, moderator, *, moderator_type='continuous',
                         covariates=None, unit=None, reference=None,
                         moderator_values=None, covariance='HC3', level=.95,
                         points=81, show_points=True):
     import math
-    import numpy as numpy
-    try:
-        from scipy import stats as distributions
-    except ImportError as error:
-        raise ImportError('Interaction analysis requires NumPy and SciPy in the selected Python.') from error
+    import sys
+    lib = _pj_numeric_library()
     function = 'mzpjShowInteraction'
     if moderator_type not in ('continuous', 'binary'):
         raise ValueError('moderator_type must be continuous or binary.')
@@ -55,8 +52,8 @@ def _pj_interaction_fit(dataset, x, y, moderator, *, moderator_type='continuous'
         raise ValueError('Repeated unit identifiers detected. This OLS helper requires independent rows; use a mixed/repeated-measures model for dependent observations.')
     if show_points and n > 5000:
         raise ValueError('More than 5000 complete observations: set show_points=False to fit without drawing every point.')
-    xv = numpy.array([r[0] for r in rows], dtype=float)
-    yv = numpy.array([r[1] for r in rows], dtype=float)
+    xv = [r[0] for r in rows]
+    yv = [r[1] for r in rows]
     if len(set(xv)) < 3:
         raise ValueError('The continuous predictor x needs at least three distinct values.')
     groups = None
@@ -71,16 +68,16 @@ def _pj_interaction_fit(dataset, x, y, moderator, *, moderator_type='continuous'
                 raise ValueError('reference must identify an observed moderator level.')
             keys = [key] + [k for k in keys if k != key]
         groups = [mapping[k] for k in keys]
-        mv = numpy.array([float(keys.index(r[2])) for r in rows])
+        mv = [float(keys.index(r[2])) for r in rows]
         m0, ms = 0., 1.
         probe_values, probe_labels = [0.,1.], groups
     else:
-        mv = numpy.array([r[2] for r in rows], dtype=float)
+        mv = [r[2] for r in rows]
         if len(set(mv)) < 3:
             raise ValueError('A continuous moderator needs at least three distinct values; use moderator_type="binary" for two groups.')
-        m0, ms = float(numpy.mean(mv)), float(numpy.std(mv))
+        m0, ms = lib.mean(mv), lib.stdev(mv,0)
         if moderator_values is None:
-            probe_values = list(dict.fromkeys(float(v) for v in numpy.quantile(mv,[.16,.5,.84])))
+            probe_values = list(dict.fromkeys(lib.quantile(mv,v) for v in (.16,.5,.84)))
             if len(probe_values) < 2:
                 probe_values = [float(min(mv)),float(max(mv))]
         else:
@@ -92,51 +89,32 @@ def _pj_interaction_fit(dataset, x, y, moderator, *, moderator_type='continuous'
             if min(probe_values) < min(mv) or max(probe_values) > max(mv):
                 raise ValueError('moderator_values must stay within the complete-case moderator range.')
         probe_labels = [f'{moderator} = {v:.5g}' for v in probe_values]
-    with numpy.errstate(over='raise', invalid='raise', divide='raise'):
-        x0, xs = float(numpy.mean(xv)), float(numpy.std(xv))
-        if not all(math.isfinite(v) and v > 0 for v in (xs,ms)):
-            raise ValueError('Predictor/moderator scale is zero or numerically unsupported.')
-        cx, cm = (xv-x0)/xs, (mv-m0)/ms
-        columns = [numpy.ones(n),cx,cm,cx*cm]
-        centers, scales = [], []
-        for j,name in enumerate(covariates):
-            values = numpy.array([r[3][j] for r in rows])
-            mean,sd = float(numpy.mean(values)),float(numpy.std(values))
-            if not math.isfinite(sd) or sd <= 0:
-                raise ValueError(f'Covariate {name!r} has no usable variation.')
-            centers.append(mean);scales.append(sd);columns.append((values-mean)/sd)
-        design = numpy.column_stack(columns)
-        singular = numpy.linalg.svd(design, compute_uv=False)
-        if singular[-1] <= singular[0]*max(design.shape)*numpy.finfo(float).eps or singular[0]/singular[-1] > 1e10:
-            raise ValueError('The interaction design is rank-deficient or too ill-conditioned; remove redundant predictors/covariates.')
-        q,r = numpy.linalg.qr(design, mode='reduced')
-        inverse_r = numpy.linalg.solve(r,numpy.eye(p))
-        beta = numpy.linalg.solve(r,q.T@yv)
-        residual = yv-design@beta
-        sse = float(residual@residual)
-        total = float((yv-numpy.mean(yv))@(yv-numpy.mean(yv)))
-        if not math.isfinite(sse) or sse <= 0 or not math.isfinite(total) or total <= 0:
-            raise ValueError('A varying response and positive finite residual variance are required.')
-        df = n-p
-        if covariance == 'HC3':
-            leverage = numpy.sum(q*q,axis=1)
-            if numpy.max(leverage) >= 1-1e-10:
-                raise ValueError('HC3 is unstable because an observation has leverage near one.')
-            factor = (q@inverse_r.T)*(residual/(1-leverage))[:,None]
-            critical = float(distributions.norm.ppf((1+level)/2))
-            tail = distributions.norm.sf
-            inference = 'asymptotic Normal (HC3 Wald)'
-        else:
-            factor = inverse_r.T*math.sqrt(sse/df)
-            critical = float(distributions.t.ppf((1+level)/2,df))
-            tail = lambda statistic: distributions.t.sf(statistic,df)
-            inference = f'Student t ({df} residual df)'
-        cov = factor.T@factor
-        if not numpy.all(numpy.isfinite(beta)) or not numpy.all(numpy.isfinite(cov)):
-            raise ValueError('The fitted coefficients/covariance are numerically unsupported.')
+    x0, xs = lib.mean(xv), lib.stdev(xv,0)
+    if not all(math.isfinite(v) and v > 0 for v in (xs,ms)):
+        raise ValueError('Predictor/moderator scale is zero or numerically unsupported.')
+    cx, cm = [(v-x0)/xs for v in xv], [(v-m0)/ms for v in mv]
+    columns = [[1.]*n,cx,cm,[a*b for a,b in zip(cx,cm)]]
+    centers, scales = [], []
+    for j,name in enumerate(covariates):
+        values = [r[3][j] for r in rows]
+        mean,sd = lib.mean(values),lib.stdev(values,0)
+        if not math.isfinite(sd) or sd <= 0:
+            raise ValueError(f'Covariate {name!r} has no usable variation.')
+        centers.append(mean);scales.append(sd);columns.append([(v-mean)/sd for v in values])
+    fitted = lib.ols(lib.transpose(columns),yv,covariance)
+    beta,cov,factor = fitted['beta'],fitted['covariance'],fitted['factor']
+    sse,total,df = fitted['sse'],fitted['total'],fitted['df']
+    if covariance == 'HC3':
+        critical = lib.normal_ppf((1+level)/2)
+        tail = lib.normal_sf
+        inference = 'asymptotic Normal (HC3 Wald)'
+    else:
+        critical = lib.student_ppf((1+level)/2,df)
+        tail = lambda statistic: lib.student_sf(statistic,df)
+        inference = f'Student t ({df} residual df)'
     def confidence(estimate, contrast):
         estimate = float(estimate)
-        se = float(numpy.linalg.norm(factor@contrast))
+        se = math.hypot(*(lib.dot(row,contrast) for row in factor))
         lo,hi = estimate-critical*se, estimate+critical*se
         if not all(math.isfinite(v) for v in (estimate,se,lo,hi)):
             raise ValueError('A fitted interval is outside the supported numeric range.')
@@ -156,35 +134,35 @@ def _pj_interaction_fit(dataset, x, y, moderator, *, moderator_type='continuous'
             raise ValueError('A fitted p-value is outside the supported numeric range.')
         return dict(**result,statistic=statistic,p=pvalue)
     def effect(value):
-        c = numpy.zeros(p);c[1]=1/xs;c[3]=(value-m0)/(ms*xs)
-        return dict(moderator=float(value),**interval(c@beta,c))
-    raw_scale = numpy.array([1.,1/xs,1/ms,1/(xs*ms)]+[1/s for s in scales])
-    raw_beta = beta*raw_scale
-    raw_cov = cov*raw_scale[:,None]*raw_scale[None,:]
-    if not numpy.all(numpy.isfinite(raw_cov)) or not numpy.all(numpy.isfinite(raw_beta)):
+        c = [0.]*p;c[1]=1/xs;c[3]=(value-m0)/(ms*xs)
+        return dict(moderator=float(value),**interval(lib.dot(c,beta),c))
+    raw_scale = [1.,1/xs,1/ms,1/(xs*ms)]+[1/s for s in scales]
+    raw_beta = [v*s for v,s in zip(beta,raw_scale)]
+    raw_cov = [[cov[i][j]*raw_scale[i]*raw_scale[j] for j in range(p)] for i in range(p)]
+    if not all(math.isfinite(v) for row in raw_cov for v in row) or not all(math.isfinite(v) for v in raw_beta):
         raise ValueError('Raw-unit coefficients are outside the supported numeric range.')
     terms = [('Intercept (X at mean; reference '+groups[0]+')' if groups else 'Intercept (at centered predictors)'),x,moderator,f'{x} × {moderator}']+covariates
     coefficients = []
     for j,term in enumerate(terms):
-        contrast = numpy.zeros(p);contrast[j]=raw_scale[j]
+        contrast = [0.]*p;contrast[j]=raw_scale[j]
         coefficients.append(dict(term=term,**interval(raw_beta[j],contrast)))
     slopes = [dict(label=label,**effect(value)) for value,label in zip(probe_values,probe_labels)]
-    moderator_grid = (probe_values if groups else numpy.linspace(float(min(mv)),float(max(mv)),points))
+    moderator_grid = (probe_values if groups else lib.linspace(min(mv),max(mv),points))
     effects = [effect(float(value)) for value in moderator_grid]
-    x_grid = numpy.linspace(float(min(xv)),float(max(xv)),points)
+    x_grid = lib.linspace(min(xv),max(xv),points)
     curves = []
     for value,label in zip(probe_values,probe_labels):
         curve = []
         for v in x_grid:
-            c = numpy.zeros(p);c[:4]=[1.,(v-x0)/xs,(value-m0)/ms,(v-x0)/xs*(value-m0)/ms]
-            curve.append(dict(x=float(v),**confidence(c@beta,c)))
+            c = [0.]*p;c[:4]=[1.,(v-x0)/xs,(value-m0)/ms,(v-x0)/xs*(value-m0)/ms]
+            curve.append(dict(x=float(v),**confidence(lib.dot(c,beta),c)))
         curves.append(dict(label=label,moderator=float(value),points=curve))
     roots,regions = [],[]
     if not groups:
-        a = float(beta[3]**2-critical**2*cov[3,3])
-        b = float(2*(beta[1]*beta[3]-critical**2*cov[1,3]))
-        c = float(beta[1]**2-critical**2*cov[1,1])
-        scale = max(abs(a),abs(b),abs(c),numpy.finfo(float).tiny)
+        a = float(beta[3]**2-critical**2*cov[3][3])
+        b = float(2*(beta[1]*beta[3]-critical**2*cov[1][3]))
+        c = float(beta[1]**2-critical**2*cov[1][1])
+        scale = max(abs(a),abs(b),abs(c),sys.float_info.min)
         a,b,c = a/scale,b/scale,c/scale
         tolerance = 1e-12
         candidates = []
@@ -196,7 +174,7 @@ def _pj_interaction_fit(dataset, x, y, moderator, *, moderator_type='continuous'
             if discriminant >= -tolerance:
                 discriminant = max(0.,discriminant)
                 qvalue = -.5*(b+math.copysign(math.sqrt(discriminant),b))
-                candidates = [qvalue/a,c/qvalue] if abs(qvalue)>numpy.finfo(float).tiny else [-b/(2*a)]
+                candidates = [qvalue/a,c/qvalue] if abs(qvalue)>sys.float_info.min else [-b/(2*a)]
         lo,hi = float(min(mv)),float(max(mv))
         for value in sorted(set(float(m0+ms*v) for v in candidates if math.isfinite(v))):
             if lo < value < hi and not any(abs(value-old)<1e-9*(hi-lo) for old in roots):
@@ -219,8 +197,8 @@ def _pj_interaction_fit(dataset, x, y, moderator, *, moderator_type='continuous'
     model = dict(formula=f'{y} ~ {x} * {moderator}'+(' + '+' + '.join(covariates) if covariates else ''),moderator_type=moderator_type,n=n,excluded=n_input-n,n_input=n_input,df=df,parameters=p,r2=r2,
         adjusted_r2=1-(1-r2)*(n-1)/df,covariance=covariance,inference=inference,level=level,
         x_center=x0,moderator_center=m0,moderator_scale=ms,reference=groups[0] if groups else None,
-        covariate_means=dict(zip(covariates,centers)),condition_number=float(singular[0]/singular[-1]),
-        coefficients=coefficients,covariance_matrix=raw_cov.tolist(),slopes=slopes,
+        covariate_means=dict(zip(covariates,centers)),condition_number=fitted['condition_number'],
+        coefficients=coefficients,covariance_matrix=raw_cov,slopes=slopes,
         johnson_neyman_roots=roots,johnson_neyman_regions=regions)
     note=(f'N = {n}; {n_input-n} rows excluded; R2 = {r2:.3f}; {covariance}, {inference}; '
           f'{level*100:g}% pointwise CIs for the fitted mean and conditional slope. '
@@ -250,7 +228,7 @@ def _pj_show_interaction(dataset, x, y, moderator, *, moderator_type='continuous
     with pointwise CIs and observed-range Johnson-Neyman crossings. Binary
     moderators show both group slopes instead. HC3 uses asymptotic Normal
     inference; OLS uses residual-df Student t. Independent rows only: supplying
-    unit rejects repeated identifiers. NumPy and SciPy are required.
+    unit rejects repeated identifiers. The bundled pj_numeric engine is used.
 
     Return the numerical report; tables=True also displays coefficients and
     probe slopes. renderer is plotly or d3; result_type is html, svg or image.
@@ -272,8 +250,6 @@ def _pj_show_interaction(dataset, x, y, moderator, *, moderator_type='continuous
         raise ValueError(f'width must be an integer between {minimum_width} and 2400 pixels for {panel_layout} panels.')
     if isinstance(height,bool) or not isinstance(height,int) or not 440 <= height <= 1600:
         raise ValueError('height must be an integer between 440 and 1600 pixels.')
-    if np is None or stats is None:
-        raise ImportError('mzpjShowInteraction requires NumPy and SciPy in the selected Python; it does not install packages.')
     model,payload = _pj_interaction_fit(dataset,x,y,moderator,moderator_type=moderator_type,
         covariates=covariates,unit=unit,reference=reference,moderator_values=moderator_values,
         covariance=covariance,level=level,points=points,show_points=show_points)

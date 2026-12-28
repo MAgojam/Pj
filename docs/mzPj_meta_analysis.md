@@ -1,11 +1,9 @@
 # Study-level effect sizes and meta-analysis helpers
 
 Available in **Pj 1.4.0 or newer**; absent from earlier 1.3.x packages.
-Available in Pj, Pjp and the public Python service. NumPy and SciPy must be
-available in the selected interpreter; pandas and matplotlib are not required.
-On macOS, Pj resolves the embedded application's Resources/lib/pythonX.Y
-import directory before loading its supplied numerical packages. System Python
-uses its own packages; app resources are never injected into that interpreter.
+Available in Pj, Pjp and the public Python service. In the 1.9.1 candidate these
+helpers use bundled [pj_numeric](mzPj_numeric.md) and do not require NumPy/SciPy,
+pandas or matplotlib. Published versions through 1.9.0 require NumPy/SciPy.
 
 These functions calculate study-level quantities. They do **not** fit a pooled
 model, estimate heterogeneity, select a continuity correction automatically,

@@ -39,4 +39,17 @@ class Packaging(unittest.TestCase):
             before=p.read_bytes()
             with self.assertRaises(ValueError):module.finalize(p,ROOT/'jamovi/analysis-pj.svg')
             self.assertEqual(before,p.read_bytes())
+    def test_native_help_is_preserved_byte_for_byte(self):
+        # L'Help copiato dal compilatore deve sopravvivere alla finalizzazione.
+        documents=list((ROOT/'jamovi/docs').rglob('*.md'))
+        self.assertTrue(documents)
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d)/'test.jmo';self.fixture(p)
+            with zipfile.ZipFile(p,'a') as z:
+                for source in documents:
+                    z.writestr('Pj/docs/'+source.relative_to(ROOT/'jamovi/docs').as_posix(),source.read_bytes())
+            module.finalize(p)
+            with zipfile.ZipFile(p) as z:
+                for source in documents:
+                    self.assertEqual(z.read('Pj/docs/'+source.relative_to(ROOT/'jamovi/docs').as_posix()),source.read_bytes())
 if __name__=='__main__':unittest.main()

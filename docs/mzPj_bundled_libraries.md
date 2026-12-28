@@ -1,5 +1,7 @@
 # Python libraries supplied by Pj
 
+> **1.9.1 candidate:** twelve bundled Python libraries, including [pj_numeric](mzPj_numeric.md). Data/meta-analysis helpers and OLS/HC3 interaction no longer require NumPy/SciPy. Historical 1.9.0 examples and PDF/DOCX editions retain their stated external requirements.
+
 > Pj 1.9.0 includes native pj_stats_rust 1.2.0. See the [supplement](mzPj_native_statistics_1_2.md) and scripts 82–84; version notes below are historical.
 
 > **Pj 1.6.1 / jamovi 28.18 (18 November 2026).** The minimum is now

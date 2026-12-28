@@ -3,10 +3,11 @@
 `mzpjShowInteraction()` fits one independent-row OLS interaction model and
 prepares the complete report and two complementary plots. Both D3 and Plotly
 consume the same host-computed numerical payload. Plotly and statsmodels Python
-packages are not required; **NumPy and SciPy are required** in the chosen Python.
-They are available in the Windows runtimes used for this preview. Do not assume
-the same embedded package availability on macOS; use a suitable System Python
-if needed. No dependency is installed automatically.
+packages are not required. In the **1.9.1 candidate**, the model uses bundled
+[pj_numeric](mzPj_numeric.md), with reduced QR, condition checks and OLS/HC3
+covariance; **NumPy/SciPy are no longer required**. Earlier versions through
+1.9.0 require them. No dependency is installed automatically. Model, inference,
+pointwise intervals and result schemas remain the same.
 
 ## A short complete analysis
 

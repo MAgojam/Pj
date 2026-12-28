@@ -3,10 +3,11 @@
 L’helper `mzpjShowInteraction()` stima il modello `Y ~ X * moderatore + covariate`
 e prepara due pannelli, due tabelle native e un report numerico. Si usa in poche
 righe, senza scrivere la regressione, i contrasti e i grafici nell’editor.
-NumPy e SciPy sono necessari nel Python selezionato; i due runtime Windows
-usati per la preview li includono. Non servono pacchetti Python Plotly o
-statsmodels. Non estendere questa disponibilità all’embedded macOS senza
-verifica: può servire System Python. Nessuna installazione automatica.
+Nella candidata **1.9.1** il motore incluso [pj_numeric](mzPj_numeric.md) calcola
+QR ridotta, controllo del condizionamento e covarianza OLS/HC3 senza NumPy/SciPy.
+Le versioni pubblicate fino alla 1.9.0 le richiedono. Non servono pacchetti Python
+Plotly o statsmodels e non avviene alcuna installazione automatica. Modello,
+inferenza, intervalli puntuali e schema dei risultati restano gli stessi.
 
 ```python
 report = mzpjShowInteraction(data, 'Dose', 'Score', 'Age',

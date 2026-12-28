@@ -5,33 +5,15 @@ on:
   pull_request:
     paths:
       - '.github/workflows/macos-jmo.yml'
-      - '.github/scripts/macos/**'
-      - '.github/scripts/finalize-jmo.py'
-      - '.github/scripts/build-service-example.R'
-      - 'tests/mzPj_service_host.R'
-      - 'R/mzPj_python_service.R'
-      - 'R/mzPj_process.R'
+      - '.github/scripts/**'
       - 'DESCRIPTION'
-      - 'jamovi/0000.yaml'
-      - 'tests/mzPj_process_runner.R'
-      - 'tests/mzPj_service_process.R'
-      - 'tests/mzPj_flatpak_process.R'
-      - 'tests/mzPj_flatpak_cache.R'
-      - 'R/mzPj_service_api.R'
+      - 'NAMESPACE'
+      - 'R/**'
+      - 'jamovi/**'
       - 'inst/**'
-      - '.github/scripts/prepare-native-jmo.py'
-      - 'tests/mzPj_native_libraries.py'
-      - 'tests/mzPj_service_api.R'
-      - 'tests/mzPj_preparation.R'
-      - 'tests/mzPj_accordions.py'
-      - 'tests/mzPj_meta.py'
-      - 'tests/mzPj_data.py'
-      - 'tests/fixtures/**'
+      - 'pjscript/**'
+      - 'tests/**'
       - 'docs/examples/**'
-      - 'tests/mzPj_macos_python.R'
-      - 'tests/mzPj_colorsys_fallback.py'
-      - 'tests/mzPj_external_environment.R'
-      - 'tests/mzPj_jmo_packaging.py'
       - '.Rbuildignore'
 
 permissions:
@@ -62,7 +44,7 @@ jobs:
   build:
     needs: availability
     if: needs.availability.outputs.ready == 'true'
-    name: macOS ${{ matrix.arch }} - jamovi 28.18
+    name: macOS ${{ matrix.arch }} - jamovi 29.0.1
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -71,15 +53,15 @@ jobs:
           - runner: macos-15
             arch: arm64
             download_arch: arm64
-            sha256: c529eb4517c7e67537bcb3f7bbdcf8495ab1ec8adf1849d2eb4094072a2174d6
+            sha256: 95a0f0864f996e3bd79d96206a8efc8dae60229bb04408421fd07ce0a0158b79
           - runner: macos-15-intel
             arch: x86_64
             download_arch: x64
-            sha256: 7242a2effe65113fbe2e4e80ca6905b658d35f5c53d350f00dab1636e6011a73
+            sha256: a568a620d951781871f46bb43b2a012bb01a1a157f58624ab785e2cc09f24f50
     runs-on: ${{ matrix.runner }}
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-      JAMOVI_VERSION: 28.18.0.0
+      JAMOVI_VERSION: 29.0.1.0
       EXPECTED_ARCH: ${{ matrix.arch }}
       DMG_SHA256: ${{ matrix.sha256 }}
       SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -100,13 +82,16 @@ jobs:
         run: |
           set -euo pipefail
           python3 ci/.github/scripts/prepare-native-jmo.py module "macosx_$EXPECTED_ARCH"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
       - name: Download and verify jamovi
         env:
           DOWNLOAD_ARCH: ${{ matrix.download_arch }}
         run: |
           set -euo pipefail
           test "$(uname -m)" = "$EXPECTED_ARCH"
-          URL="https://www.jamovi.org/downloads/jamovi-${JAMOVI_VERSION}-macos-${DOWNLOAD_ARCH}.dmg"
+          URL="https://dl-cdn.jamovi.org/jamovi-${JAMOVI_VERSION}-macos-${DOWNLOAD_ARCH}.dmg"
           curl --fail --location --retry 3 --referer https://www.jamovi.org/download.html "$URL" -o "$RUNNER_TEMP/jamovi.dmg"
           printf '%s  %s\n' "$DMG_SHA256" "$RUNNER_TEMP/jamovi.dmg" | shasum -a 256 --check
           hdiutil verify "$RUNNER_TEMP/jamovi.dmg"
@@ -150,7 +135,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Pj-macos-${{ matrix.arch }}-jamovi28.18
+          name: Pj-macos-${{ matrix.arch }}-jamovi29.0.1
           path: results/
           if-no-files-found: error
           retention-days: 14

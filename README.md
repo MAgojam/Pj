@@ -1,6 +1,8 @@
 # Pj — Python inside jamovi
 
-Version **1.9.0** requires **jamovi 28.18.0 or later**.
+Development candidate **1.9.1** requires **jamovi 29.0.0 or later**.
+See the [candidate notes](docs/mzPj_release_1_9_1.md) and
+[note italiane](docs/mzPj_release_1_9_1_it.md) for the native Help update.
 It integrates **pj_stats_rust 1.2.0**, with 73 native statistical functions:
 distributions, exact contingency tests, multiple regression/HC3, rank tests,
 resampling, effect-size intervals, multiple comparisons and prospective power.
@@ -9,6 +11,30 @@ The public service API remains **version 1**. macOS compatibility fixes isolate
 System Python from inherited jamovi settings and supply colorsys only when absent.
 See the [release notes](docs/mzPj_release_1_9_0.md) and
 [Italian notes](docs/mzPj_release_1_9_0_it.md).
+
+**Library review:** Pj/Pjp is awaiting assessment and acceptance into the official
+jamovi module library. GitHub availability and local test results do not imply acceptance.
+
+**Native Help in jamovi 29:** open the Help panel while selecting Pj Editor or
+Pj Editor plus. Each editor has its own guide, with shared pages for execution,
+data/outputs, results, graphics, libraries, native statistics, short examples and
+troubleshooting. Start with the [Help index](jamovi/docs/index.md). Examples are
+copied into the editor and executed with Run; reading Help does not run code.
+The jamovi 29 compiler produces ES module UI bundles, so this candidate declares
+minApp 29.0.0. The published Pj 1.9.0 release retains its earlier requirements.
+Windows desktop acceptance is PASSED for Pj/Pjp with Embedded and System Python,
+including pj_numeric and the interaction-panel spacing. macOS CI and desktop
+acceptance remain separate.
+
+The embedded interpreter's scientific packages depend on the jamovi distribution.
+The candidate includes [pj_numeric 0.1.0](docs/mzPj_numeric.md), a focused portable
+library using the already supplied mpmath dependency. Data preparation, effect-size
+helpers and OLS/HC3 interaction now work without NumPy/SciPy. Activate the library
+with `mzpjUseLibrary('pj_numeric')`; example 85 is self-contained. This does not
+replace NumPy/SciPy or support arbitrary scripts written for their APIs.
+Check Python info for examples that explicitly require external packages; Pj does
+not install them into the app. macOS CI records independent reference suites not
+run, while treating an installed package that fails to import as an error.
 
 The existing hospital Barber–Johnson helper and Svg/Image resizing fixes remain
 available. On affected Linux installations the native resize handle remains
@@ -67,7 +93,7 @@ The module includes two analyses:
 | Analysis | Purpose |
 |---|---|
 | **Pj Editor** | Write Python code and access dataset columns through the editor; version 1.4.0 also returns new dataset columns. |
-| **Pj Editor +** | Select variables explicitly and optionally return newly created columns to the dataset. |
+| **Pj Editor plus** | Select variables explicitly and optionally return newly created columns to the dataset. |
 
 Pjp extends the shared Pj implementation. Both analyses use the same editor,
 Python result functions and external service-script support.
@@ -158,7 +184,7 @@ separately from the dependency-free plotting functions.
 Version **1.2.0** includes targeted Linux Flatpak/System Python setup diagnostics. See the
 [Linux System Python guide](docs/mzPj_linux_system_python.md).
 
-Install jamovi **28.3 or newer** and a Pj module build for your operating system. System Python is
+Install jamovi **29.0.0 or newer** for this Pj 1.9.1 candidate and a module build for your operating system. System Python is
 optional: jamovi Python is supplied by jamovi itself.
 
 The 1.2.0 Windows and Linux packages were compiled and installed using jamovi
@@ -167,7 +193,7 @@ environment. Package checks verified all five Data Library documents, supplied
 resources and exclusion of standalone scripts. Backend checks passed with both
 interpreters on both systems, including calculated-column creation/removal and
 independent R numerical references for the Learning Lab analyses. The declared
-minimum jamovi version remains **28.3**.
+minimum for those historical 1.2.0 builds was **28.3**; Pj 1.9.0 declares **28.18.0**.
 
 Earlier clean-clone compilation and all four Pj Data Library examples were
 verified by the maintainer on **Ubuntu 26.04 LTS**, as well as Windows. These
@@ -211,7 +237,7 @@ manual desktop validation. The reported Apple Silicon manual PASSED concerns
 
 ## First analysis
 
-1. Open **Pj Editor +** and select the dataset variables you want to use.
+1. Open **Pj Editor plus** and select the dataset variables you want to use.
 2. Choose **jamovi Python** or **System Python** in the editor configuration.
 3. Enter the following code and click the green Run button.
 

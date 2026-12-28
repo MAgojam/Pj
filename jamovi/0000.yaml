@@ -1,10 +1,10 @@
 ---
 title: Pj - Editor to run Python code inside jamovi
 name: Pj
-version: 1.9.0
+version: 1.9.1
 jms: '1.0'
 usesNative: true
-minApp: 28.18.0
+minApp: 29.0.0
 menuIcons:
   Python: analysis-pj.svg
 authors:
@@ -25,12 +25,12 @@ analyses:
     arbitraryCode: true
     arbitraryCode2: true
     category: analyses
-  - title: Pj Editor +
+  - title: Pj Editor plus
     name: Pjp
     ns: Pj
     menuGroup: Python
     menuSubgroup: Pj
-    menuTitle: Pj Editor +
+    menuTitle: Pj Editor plus
     arbitraryCode: true
     arbitraryCode2: true
     category: analyses
