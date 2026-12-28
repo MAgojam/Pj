@@ -4,8 +4,9 @@ import math
 from pathlib import Path
 import numpy as np
 from scipy import stats
+from mzPj_numeric_support import use_library
 
-ns = dict(np=np, stats=stats)
+ns = dict(np=np, stats=stats, mzpjUseLibrary=use_library)
 exec((Path(__file__).resolve().parents[1]/'inst/python/mzPj_data.py').read_text(encoding='utf-8'), ns)
 
 class DataTests(unittest.TestCase):

@@ -16,11 +16,12 @@ mzPjBuildServiceExample <- function(root, destination, home, node) {
         'License: GPL (>= 2)','Encoding: UTF-8','Imports: jmvcore, R6'),file.path(destination,'DESCRIPTION'))
     writeLines('exportPattern("^[[:alpha:]]+")',file.path(destination,'NAMESPACE'))
     writeLines(c('---','name: PjServiceExample','title: Pj Developer Guide Example',"version: 1.0.0","jms: '1.0'",
-        'type: R','minApp: 28.3.0','authors: Maurizio Agosti','maintainer: Maurizio Agosti <magosti@gmail.com>',
+        'type: R','minApp: 29.0.0','authors: Maurizio Agosti','maintainer: Maurizio Agosti <magosti@gmail.com>',
         'description: Temporary developer guide integration test.','analyses: []'),file.path(destination,'jamovi','0000.yaml'))
-    compiler <- getFromNamespace('jmcPath','jmvtools')()
+    compiler <- system.file('node_modules','jamovi-compiler','index.js',package='jmvtools',mustWork=TRUE)
     old <- getwd();on.exit(setwd(old),add=TRUE)
     setwd(destination)
-    stopifnot(system2(node,c(compiler,'--build',shQuote(destination),'--home',shQuote(home)))==0L)
+    stopifnot(system2(node,c(shQuote(compiler),'--build',shQuote(destination),
+                            '--home',shQuote(home),'--rhome',shQuote(R.home('bin'))))==0L)
     invisible(destination)
 }

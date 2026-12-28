@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "archive": "mzPj_python_libraries.zip",
-  "sha256": "33e7e634671fd43919fe31101fb4ae4de8cf78e6b886cad6bca60e75c9052b94",
+  "sha256": "d60f675f6ad355973c7e299912f7657bca006a89c929ade2fb9657e983c07d73",
   "minimum_python": "3.10",
   "libraries": [
     {
@@ -150,6 +150,19 @@
         "packaging-26.3.dist-info/licenses/LICENSE.BSD"
       ],
       "provenance": "Installed pure-Python distribution; caches and local installation records omitted"
+    },
+    {
+      "module": "pj_numeric",
+      "distribution": "pj_numeric",
+      "version": "0.1.0",
+      "requires_python": ">=3.10",
+      "dependencies": [
+        "mpmath"
+      ],
+      "licenses": [
+        "pj_numeric/LICENSE.txt"
+      ],
+      "provenance": "Pj source inst/python/pj_numeric; GPL-2.0-or-later; bundled offline"
     }
   ],
   "notes": "Source-only bundle. MarkupSafe uses its upstream pure-Python fallback. Tests and wheel installation records are omitted."

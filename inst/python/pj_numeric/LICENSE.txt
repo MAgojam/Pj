@@ -1,0 +1,8 @@
+pj_numeric 0.1.0 — Copyright (C) 2026 Maurizio Agosti.
+
+This library is part of Pj and is distributed under the GNU General Public
+License, version 2 or (at your option) any later version, consistently with Pj.
+It is provided without any warranty, including merchantability or fitness
+for a particular purpose. See https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+for the complete license text. The separately bundled mpmath dependency
+retains its own license; its source and license are included in Pj's bundle.

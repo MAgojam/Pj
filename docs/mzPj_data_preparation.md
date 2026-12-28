@@ -1,10 +1,9 @@
 # Preparing data and returning dataset columns
 
 These helpers require Pj 1.4.0 or newer. They are absent from earlier 1.3.x packages. Both editors and the public Python service expose them;
-no additional package is installed. Numeric helpers use NumPy; ranks and MAD
-also use SciPy. These must exist in the selected interpreter.
-On macOS, Pj resolves the embedded app's Resources/lib/pythonX.Y for its
-supplied scientific packages; System Python keeps its own import paths.
+no additional package is installed. In the 1.9.1 candidate numeric preparation,
+ranks and MAD use bundled [pj_numeric](mzPj_numeric.md), without NumPy/SciPy.
+Published versions through 1.9.0 require those external packages.
 
 ## One calculation, one column
 

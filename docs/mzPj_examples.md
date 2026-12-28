@@ -104,7 +104,7 @@ on the tested paths; these checks do not establish validity for other datasets.
 ## Load and run an example
 
 1. Open a dataset if the example requires one, then add **Pj Editor** or
-   **Pj Editor +**.
+   **Pj Editor plus**.
 2. In Pjp, select the variables the example needs. Only selected columns become
    entries in the Python `data` dictionary. An unselected column is unavailable.
 3. Choose the appropriate interpreter in the editor settings. System Python

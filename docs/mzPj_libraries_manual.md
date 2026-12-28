@@ -1,5 +1,7 @@
 # Python libraries and graphics in Pj
 
+> **1.9.1 candidate:** twelve bundled Python libraries, including [pj_numeric](mzPj_numeric.md). Data/meta-analysis helpers and OLS/HC3 interaction no longer require NumPy/SciPy. Historical 1.9.0 examples and PDF/DOCX editions retain their stated external requirements.
+
 Pj 1.9.0, pj_stats_rust 1.2.0. Edition of 28 November 2026.
 
 A practical guide to libraries, graphic helpers and the statistical backend in Pj and Pjp. Includes reproducible examples and interpretation limits. Requires jamovi 28.18.0 or later.

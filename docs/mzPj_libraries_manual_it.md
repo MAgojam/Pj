@@ -1,5 +1,7 @@
 # Librerie Python e grafici in Pj
 
+> **Candidata 1.9.1:** dodici librerie Python incluse, con [pj_numeric](mzPj_numeric.md). Gli helper dati/metanalisi e l’interazione OLS/HC3 non richiedono più NumPy/SciPy. Gli esempi storici e le edizioni PDF/DOCX 1.9.0 conservano i requisiti esterni dichiarati.
+
 Pj 1.9.0, pj_stats_rust 1.2.0. Edizione del 28 novembre 2026.
 
 Guida pratica per usare librerie, helper grafici e backend statistico in Pj e Pjp. Include esempi riproducibili e limiti di interpretazione. Richiede jamovi 28.18.0 o successiva.

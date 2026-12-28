@@ -1,6 +1,10 @@
 # Pj Python function handbook
 
-Pj 1.7.0 — jamovi 28.18.0 or later. Updated 21 November 2026.
+> **1.9.1 candidate:** twelve bundled Python libraries, including [pj_numeric](mzPj_numeric.md). Data/meta-analysis helpers and OLS/HC3 interaction no longer require NumPy/SciPy. Historical 1.9.0 examples and PDF/DOCX editions retain their stated external requirements.
+
+Pj 1.9.1 candidate — jamovi 29.0.0 or later. Reference alignment: 23 December 2026.
+
+In jamovi 29, the native Help panel provides [Pj/Pjp guides and shared examples](../jamovi/docs/index.md).
 
 Use Pj API1 from Rj with the [R script](../rjusepj/01_pj_api_libraries.R) and its [instructions](../rjusepj/README.md).
 
@@ -52,7 +56,7 @@ No import is required for mzpj functions inside Pj/Pjp. Names are case-sensitive
 An argument after `*` must be passed by name. None means the documented default
 or an absent optional value; it does not mean zero. The ten general D3 helpers
 need no optional Python scientific package. Numeric preparation/meta helpers
-need NumPy/SciPy in the selected interpreter. Pj bundles selected pure-Python
+use pj_numeric in the 1.9.1 candidate; through 1.9.0 they require NumPy/SciPy. Pj bundles selected pure-Python
 libraries, not pandas or matplotlib. Check Settings → Show Python info.
 On macOS Pj resolves the embedded app's Resources/lib/pythonX.Y import
 directory for its supplied packages. System Python uses its own libraries.
@@ -1139,7 +1143,7 @@ Per-figure Image/Svg dimensions: [guide](mzPj_figure_dimensions.md), [italiano](
 Guided helpers: [scatter, profiles, bars, boxplots and heatmap](mzPj_plotly_helpers.md), with example 78. No Python plotly package required.
 
 
-Pj1.7.0 preview: [two-panel interaction model](mzPj_interaction.md), `mzpjShowInteraction`, example79. This fitted helper requires NumPy/SciPy; the simpler graphic helpers retain their previous dependencies.
+Pj1.7.0 preview: [two-panel interaction model](mzPj_interaction.md), `mzpjShowInteraction`, example79. Through 1.9.0 this fitted helper requires NumPy/SciPy; the 1.9.1 candidate uses pj_numeric. The simpler graphic helpers retain their previous dependencies.
 
 Chart Html reruns: Python always executes, but an unchanged effective chart configuration reuses its existing canvas/Chart instance in the same Results host. Unrelated plots and overridden global sizes do not trigger reconstruction. Relevant data/options/dimension changes do; interactive legend state is preserved only for the unchanged chart. Svg/Image rendering is unaffected.
 

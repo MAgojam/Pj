@@ -1,7 +1,7 @@
 # Calcoli per singolo studio: nessun modello stimato e nessuna mutazione dei dati.
 # Convenzioni confrontate con metafor::escalc; vedere docs/mzPj_meta_analysis.md.
 def _pj_meta_vectors(arguments):
-    vectors = {name: _pj_data_numeric(value, name).tolist()
+    vectors = {name: _pj_data_numeric(value, name)
                for name, value in arguments.items()}
     if len({len(value) for value in vectors.values()}) > 1:
         raise ValueError('All inputs must have the same number of rows; scalar recycling is not supported.')
@@ -11,9 +11,7 @@ def _pj_meta_vectors(arguments):
 def _pj_meta_number(value, label, *, minimum=None, integer=False, strict=False):
     import math
     from numbers import Real
-    if np is None:
-        raise ImportError('This meta-analysis helper requires NumPy in the selected Python.')
-    if not isinstance(value, Real) or isinstance(value, (bool, np.bool_)) or not math.isfinite(value):
+    if not isinstance(value, Real) or isinstance(value, bool) or not math.isfinite(value):
         raise ValueError(f'{label} must be a finite number.')
     if minimum is not None and (value <= minimum if strict else value < minimum):
         raise ValueError(f'{label} must be {">" if strict else ">="} {minimum}.')
@@ -22,15 +20,9 @@ def _pj_meta_number(value, label, *, minimum=None, integer=False, strict=False):
     return float(value)
 
 
-def _pj_meta_scipy():
-    if stats is None:
-        raise ImportError('This meta-analysis helper requires SciPy in the selected Python.')
-
-
 def _pj_sampling_variance(*, sei=None, vi=None, ci_lower=None, ci_upper=None,
                           level=0.95, transform='identity'):
     import math
-    _pj_meta_scipy()
     level = _pj_meta_number(level, 'level', minimum=0, strict=True)
     if level >= 1:
         raise ValueError('level must be between 0 and 1, for example 0.95.')
@@ -43,7 +35,7 @@ def _pj_sampling_variance(*, sei=None, vi=None, ci_lower=None, ci_upper=None,
         raise ValueError('transform applies only to interval endpoints; sei and vi must already be on the analysis scale.')
     inputs = {'sei': sei} if sei is not None else {'vi': vi} if vi is not None else {'lo': ci_lower, 'hi': ci_upper}
     vectors, size = _pj_meta_vectors(inputs)
-    z = float(stats.norm.ppf((1 + level) / 2))
+    z = _pj_numeric_library().normal_ppf((1 + level) / 2)
     output = {'vi': [], 'sei': []}
     for row in range(size):
         values = {key: value[row] for key, value in vectors.items()}
@@ -85,7 +77,7 @@ def _pj_effect_interval(yi, *, vi=None, sei=None, level=0.95, transform='identit
     effects, size = _pj_meta_vectors({'yi': yi})
     if size != len(uncertainty['sei']):
         raise ValueError('yi and uncertainty must have the same number of rows.')
-    z = float(stats.norm.ppf((1 + level) / 2))
+    z = _pj_numeric_library().normal_ppf((1 + level) / 2)
     def convert(value):
         if transform == 'exp':
             return math.exp(value)
@@ -118,7 +110,6 @@ def _pj_effect_interval(yi, *, vi=None, sei=None, level=0.95, transform='identit
 def _pj_effect_size(measure, *, correction=0.5, to='only0', drop00=False,
                     correct=True, invalid='raise', **inputs):
     import math
-    _pj_meta_scipy()
     required = {'OR': ('ai','bi','ci','di'), 'RR': ('ai','bi','ci','di'),
                 'RD': ('ai','bi','ci','di'),
                 'MD': ('m1i','sd1i','n1i','m2i','sd2i','n2i'),
@@ -189,8 +180,7 @@ def _pj_effect_size(measure, *, correction=0.5, to='only0', drop00=False,
                         if pooled <= 0:
                             raise ValueError('SMD requires a positive pooled standard deviation.')
                         # Correzione esatta J(df), varianza LS di metafor, gruppi indipendenti.
-                        from scipy.special import gammaln
-                        factor = math.exp(gammaln(df/2)-0.5*math.log(df/2)-gammaln((df-1)/2)) if correct else 1
+                        factor = _pj_numeric_library().hedges_correction(df) if correct else 1
                         effect = factor*(m1-m2)/pooled
                         variance = 1/n1+1/n2+effect*effect/(2*(n1+n2))
                 elif measure in ('COR','ZCOR'):

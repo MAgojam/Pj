@@ -5,9 +5,10 @@ import unittest
 from pathlib import Path
 import numpy as np
 from scipy import stats
+from mzPj_numeric_support import use_library
 
 ROOT = Path(__file__).resolve().parents[1]
-ns = dict(np=np, stats=stats)
+ns = dict(np=np, stats=stats, mzpjUseLibrary=use_library)
 for name in ('mzPj_data.py','mzPj_meta.py'):
     exec((ROOT/'inst/python'/name).read_text(encoding='utf-8'),ns)
 

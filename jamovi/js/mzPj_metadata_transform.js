@@ -25,6 +25,9 @@ module.exports = function(file) {
                 const rVersion = description.match(/^Version:\s*([0-9]+\.[0-9]+\.[0-9]+)\s*$/m);
                 if (!yamlVersion || !rVersion || yamlVersion[1] !== rVersion[1])
                     throw new Error('Pj version must match in DESCRIPTION and jamovi/0000.yaml.');
+                const labelVersion = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'mzPj_version.json'), 'utf8'));
+                if (labelVersion !== yamlVersion[1])
+                    throw new Error('Pj UI version must match the module metadata.');
                 this.push(contents.replace(/(['"])__MZPJ_MODULE_VERSION__\1/g, JSON.stringify(yamlVersion[1])));
                 callback();
             }

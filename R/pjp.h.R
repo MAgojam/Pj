@@ -260,7 +260,7 @@ PjpBase <- if (requireNamespace("jmvcore", quietly=TRUE)) R6::R6Class(
                 weightsSupport = 'none')
         }))
 
-#' Pj Editor +
+#' Pj Editor plus
 #'
 #' 
 #' @param data .

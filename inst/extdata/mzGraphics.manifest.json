@@ -2,8 +2,8 @@
   "name": "mzGraphics",
   "version": "1.0.0",
   "protocol": 1,
-  "build": "c911d56b6facee28",
-  "sourceSha256": "c911d56b6facee287737a9070d51f41c7f9ca400cc9e3dda9a39076ce18e643d",
+  "build": "45225274b9f373ee",
+  "sourceSha256": "45225274b9f373eebf33aed31a338fc764f699e8f84f0e2637c9ebe14ac873b8",
   "tools": {
     "terser": "5.51.2",
     "clean-css": "5.3.3"
@@ -26,14 +26,14 @@
     "src/d3/barber_johnson.js": "812b3c7b95d10b863e9575dc3ab3d7a1ef39b8903de11bc702dea7889ff3d9c7",
     "src/d3/common.css": "59e063c4b6e41a90e1977678ce5378dff81e8a5271e740efe91538bf5ebe9546",
     "src/common/zoom.css": "f3e7e202e7b6d84131216d1aa1c787cd3b76d4f1dd704585c5e6041bce1909f2",
-    "src/plotly/interaction.js": "d3f7bb20d46c4f28e99d175ae7c0a049d55d222f17fbf4544894faf272529471",
-    "src/plotly/recipes.js": "544b00b6d16085c7124b116241ec0dc85fab0559d00fc6f82ffab3fef9bc0018",
-    "src/plotly/mzPlotly.js": "1f038d949726d29655f0291fd789178e893ba4476dc901076f2fde2e840d5e6b",
+    "src/plotly/interaction.js": "59073de801a80315de557ee1bf2df4afbf8f286dba311ba88be8bb3ba6725552",
+    "src/plotly/recipes.js": "896568af6d37184f4beb7d26a778668705f8864d25d2bc16c8deb866e4408eb1",
+    "src/plotly/mzPlotly.js": "adeffdc70d71424767fd51ba90cd48875bc5bb95e80f86a26df61a7fc7accfe7",
     "src/plotly/mzPlotly.css": "066030597764e66e0dd56aea87de65c639c4eb85173a429db8ef389796280571"
   },
   "assets": {
     "mzD3.min.js": {
-      "sha256": "d9f5ce497ac5d3305d087a59dabdeb308a6bfc2ba828d33c61d64f4faeff1e89",
+      "sha256": "6dc47c17e2cd3ab727a92cb8549e979f3c2761c0ee5944ef3244b2da8c023fa4",
       "bytes": 45889
     },
     "mzD3.min.css": {
@@ -41,8 +41,8 @@
       "bytes": 6270
     },
     "mzPlotly.min.js": {
-      "sha256": "938b4a38a6243e7ef2d76cb94af36359eb6daa394a918c627eac30da2735d040",
-      "bytes": 16817
+      "sha256": "4d97d9bfddda4944fde981cd9a1e394dcb6960af3757088d8db772777aed4d89",
+      "bytes": 17323
     },
     "mzPlotly.min.css": {
       "sha256": "ed2f40e5508adf99656bc70d387af770ba083959b621c86cea7cb1e496afc043",

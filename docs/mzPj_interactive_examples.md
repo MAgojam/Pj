@@ -26,7 +26,7 @@ execution when jamovi asks, then Run; Service… remains empty.
 To recreate or update the analysis locally:
 
 1. Open the OMV.
-2. Use its **Pj Editor +** analysis (or add one to recreate the example).
+2. Use its **Pj Editor plus** analysis (or add one to recreate the example).
 3. Select `final_score`, `study_hours` and `baseline`. Optionally select
    `participant_id` only to label points; it is not part of the statistical model.
 4. Leave **Service…** empty. Load script 25 using **Scripts > Load**.

@@ -1,6 +1,10 @@
 # Manuale delle funzioni Python di Pj
 
-Pj 1.7.0 — jamovi 28.18.0 o successiva. Aggiornato il 21 novembre 2026.
+> **Candidata 1.9.1:** dodici librerie Python incluse, con [pj_numeric](mzPj_numeric.md). Gli helper dati/metanalisi e l’interazione OLS/HC3 non richiedono più NumPy/SciPy. Gli esempi storici e le edizioni PDF/DOCX 1.9.0 conservano i requisiti esterni dichiarati.
+
+Pj 1.9.1 candidata — jamovi 29.0.0 o successiva. Riferimenti riallineati il 23 dicembre 2026.
+
+In jamovi 29 il pannello Help nativo offre [guide Pj/Pjp ed esempi condivisi](../jamovi/docs/index.md).
 
 Per provare API1 da Rj usare lo [script R](../rjusepj/01_pj_api_libraries.R) e la [guida italiana](mzPj_rj_api_it.md).
 
@@ -9,7 +13,7 @@ Tipi grafici: [selezione Html / Svg / Image](mzPj_graphic_result_types_it.md). C
 ## Manuale delle librerie e modelli a misure ripetute
 
 Il [manuale operativo delle librerie](mzPj_libraries_manual_it.md) copre tutte
-le undici librerie del bundle e le 26 API native, con esempi verificati.
+le undici librerie del bundle e le 73 API native, con esempi verificati.
 Sono disponibili anche le edizioni DOCX/PDF in `docs/manuals`.
 La [guida RM](mzPj_repeated_measures_it.md) documenta RM-ANOVA, RM-ANCOVA,
 RM-MANOVA e RM-MANCOVA di pj_stats_rust 1.1.0. Queste funzioni non richiedono
@@ -54,7 +58,7 @@ Le funzioni mzpj non richiedono import nell’editor Pj/Pjp. Rispettare maiuscol
 minuscole. Dopo `*` gli argomenti vanno passati per nome. None indica default
 documentato oppure assenza di un valore opzionale, non zero. I dieci helper D3
 generali non richiedono librerie scientifiche Python opzionali; quelli numerici
-per dati/metanalisi richiedono NumPy/SciPy nell’interprete selezionato. Pj include
+per dati/metanalisi usano pj_numeric nella candidata 1.9.1; fino alla 1.9.0 richiedono NumPy/SciPy. Pj include
 alcune librerie pure Python, non pandas o matplotlib. Controllare Settings →
 Show Python info per l’interprete effettivo. Su macOS Pj individua la cartella
 Resources/lib/pythonX.Y dell’app embedded per importare le librerie già incluse.
@@ -1146,7 +1150,7 @@ Per-figure Image/Svg dimensions: [guide](mzPj_figure_dimensions.md), [italiano](
 Helper Plotly guidati: [guida italiana](mzPj_plotly_helpers_it.md), con script 78 per dispersione, profili, barre, boxplot e heatmap. Non richiedono pacchetti Python aggiuntivi.
 
 
-Pj1.7.0: [interazione in due pannelli](mzPj_interaction_it.md), `mzpjShowInteraction`, script79. L’helper stima il modello e richiede NumPy/SciPy; gli helper grafici semplici non acquisiscono questa dipendenza.
+Pj1.7.0: [interazione in due pannelli](mzPj_interaction_it.md), `mzpjShowInteraction`, script79. L’helper stima il modello: fino alla 1.9.0 richiede NumPy/SciPy, nella candidata 1.9.1 usa pj_numeric. Gli helper grafici semplici non acquisiscono questa dipendenza.
 
 Chart Html nei Run successivi: Python viene sempre eseguito. Se la configurazione effettiva del grafico è invariata, il risultato conserva canvas e istanza Chart. Modifiche ad altri grafici o a dimensioni globali sovrascritte localmente non lo ricreano; dati/opzioni/dimensioni effettive diverse sì. Lo stato della legenda è conservato soltanto per grafici invariati. Svg/Image non cambiano comportamento.
 

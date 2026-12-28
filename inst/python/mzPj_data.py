@@ -1,4 +1,15 @@
 # Preparazione dati: nessuna mutazione implicita, nessuna formula nel motore server.
+def _pj_numeric_library():
+    # Attivazione offline e isolata tramite il catalogo comune alle due analisi.
+    library = mzpjUseLibrary('pj_numeric')
+    if not getattr(library,'_pj_backend_selected',False):
+        native = next((item for item in globals().get('_pj_native_catalog',{}).get('libraries',[])
+                       if item['module']=='pj_stats_rust'),None)
+        if native is not None and _pj_native_available(native):
+            library._native_loader = lambda: mzpjUseLibrary('pj_stats_rust')
+        library._pj_backend_selected = True
+    return library
+
 def _pj_data_vector(values, label):
     from collections.abc import Mapping
     if isinstance(values, (str, bytes, Mapping)):
@@ -28,21 +39,20 @@ def _pj_data_scalar(value):
 
 
 def _pj_data_numeric(values, label):
+    import math
     from numbers import Real
-    if np is None:
-        raise ImportError('This data helper requires NumPy in the selected Python.')
     cleaned = []
     for value in _pj_data_vector(values, label):
         if value is None:
             cleaned.append(float('nan'))
-        elif isinstance(value, Real) and not isinstance(value, (bool, np.bool_)):
+        elif isinstance(value, Real) and not isinstance(value, bool):
             value = float(value)
-            if np.isinf(value):
+            if math.isinf(value):
                 raise ValueError(f'{label} contains an infinite value.')
             cleaned.append(value)
         else:
             raise TypeError(f'{label} must contain numeric values or missing values; booleans are not numeric inputs.')
-    return np.asarray(cleaned, dtype=float)
+    return cleaned
 
 
 def _pj_data_groups(length, by):
@@ -82,6 +92,8 @@ def _pj_recode(values, mapping, *, unmatched='keep'):
 
 
 def _pj_row_statistic(dataset, columns, *, statistic='mean', reverse=None, bounds=None, min_valid=None, ddof=1, mad_scale=1):
+    import math
+    import statistics
     from collections.abc import Mapping
     from numbers import Integral
     if not isinstance(dataset, Mapping):
@@ -107,48 +119,46 @@ def _pj_row_statistic(dataset, columns, *, statistic='mean', reverse=None, bound
     limits = None
     if bounds is not None:
         limits = _pj_data_numeric(bounds, 'bounds')
-        if len(limits) != 2 or not np.isfinite(limits).all() or limits[0] >= limits[1]:
+        if len(limits) != 2 or not all(math.isfinite(v) for v in limits) or limits[0] >= limits[1]:
             raise ValueError('bounds must contain two finite values with minimum < maximum.')
     arrays = [_pj_data_numeric(dataset[c], c) for c in columns]
     if any(len(a) != len(arrays[0]) for a in arrays):
         raise ValueError('Score columns must have the same number of rows.')
     for column, array in zip(columns, arrays):
-        if limits is not None and ((array < limits[0]) | (array > limits[1])).any():
+        if limits is not None and any(v < limits[0] or v > limits[1] for v in array):
             raise ValueError(f'{column} contains values outside bounds.')
         if column in reverse:
-            array[:] = limits.sum() - array
-    matrix = np.column_stack(arrays)
-    counts = np.sum(~np.isnan(matrix), axis=1)
-    if method == 'n':
-        return [int(count) for count in counts]
-    scores = np.nansum(matrix, axis=1)
-    if method == 'mean':
-        scores = np.divide(scores, counts, out=np.full(len(scores), np.nan), where=counts > 0)
-    elif method in ('median', 'sd', 'var', 'mad', 'min', 'max', 'range'):
-        eligible = counts > (ddof if method in ('sd', 'var') else 0)
-        scores = np.full(len(counts), np.nan)
-        if method == 'mad':
-            from numbers import Real
-            if stats is None:
-                raise ImportError('The MAD statistic requires SciPy in the selected Python.')
-            if mad_scale != 'normal' and (isinstance(mad_scale, bool) or not isinstance(mad_scale, Real)
-                                         or not np.isfinite(mad_scale) or mad_scale <= 0):
-                raise ValueError("mad_scale must be 'normal' or a positive finite numeric divisor; use 1 for raw MAD.")
-        if eligible.any():
-            selected = matrix[eligible]
-            if method == 'sd': scores[eligible] = np.nanstd(selected, axis=1, ddof=ddof)
-            elif method == 'var': scores[eligible] = np.nanvar(selected, axis=1, ddof=ddof)
-            elif method == 'median': scores[eligible] = np.nanmedian(selected, axis=1)
-            elif method == 'mad': scores[eligible] = stats.median_abs_deviation(selected, axis=1, scale=mad_scale, nan_policy='omit')
-            elif method == 'min': scores[eligible] = np.nanmin(selected, axis=1)
-            elif method == 'max': scores[eligible] = np.nanmax(selected, axis=1)
-            else: scores[eligible] = np.nanmax(selected, axis=1) - np.nanmin(selected, axis=1)
-    if np.isinf(scores[counts >= minimum]).any():
-        raise ValueError('Score computation produced an infinite value.')
-    return [float(score) if count >= minimum and not np.isnan(score) else None for score, count in zip(scores, counts)]
+            array[:] = [sum(limits)-v for v in array]
+    lib = _pj_numeric_library()
+    if method == 'mad':
+        lib.median_abs_deviation([], mad_scale)  # Valida anche se tutte le righe sono mancanti.
+    result = []
+    for row in zip(*arrays):
+        selected = [v for v in row if not math.isnan(v)]
+        if method == 'n':
+            result.append(len(selected)); continue
+        if len(selected) < minimum or (method in ('sd','var') and len(selected) <= ddof):
+            result.append(None); continue
+        try:
+            if method == 'mean': score = lib.mean(selected)
+            elif method == 'sum': score = math.fsum(selected)
+            elif method == 'sd': score = lib.stdev(selected,ddof)
+            elif method == 'var': score = lib.variance(selected,ddof)
+            elif method == 'median': score = statistics.median(selected)
+            elif method == 'mad': score = lib.median_abs_deviation(selected,mad_scale)
+            elif method == 'min': score = min(selected)
+            elif method == 'max': score = max(selected)
+            else: score = max(selected)-min(selected)
+        except OverflowError:
+            raise ValueError('Score computation produced an infinite value.') from None
+        if not math.isfinite(score):
+            raise ValueError('Score computation produced an infinite value.')
+        result.append(float(score))
+    return result
 
 
 def _pj_standardize(values, *, by=None, ddof=1, center=True, scale=True, on_constant='missing'):
+    import math
     from numbers import Integral
     if isinstance(ddof, bool) or not isinstance(ddof, Integral) or ddof < 0:
         raise ValueError('ddof must be a non-negative integer.')
@@ -157,40 +167,42 @@ def _pj_standardize(values, *, by=None, ddof=1, center=True, scale=True, on_cons
     if on_constant not in ('missing', 'raise'):
         raise ValueError("on_constant must be 'missing' or 'raise'.")
     array = _pj_data_numeric(values, 'values')
+    lib = _pj_numeric_library()
     result = [None] * len(array)
     for group in _pj_data_groups(len(array), by):
-        indices = [i for i in group if not np.isnan(array[i])]
+        indices = [i for i in group if not math.isnan(array[i])]
         if not indices:
             continue
-        selected = array[indices]
+        selected = [array[i] for i in indices]
         denominator = 1.0
         if scale:
-            denominator = float(np.std(selected, ddof=ddof)) if len(indices) > ddof else 0.0
-            if denominator == 0 or not np.isfinite(denominator):
+            denominator = lib.stdev(selected,ddof) if len(indices) > ddof else 0.0
+            if denominator == 0 or not math.isfinite(denominator):
                 if on_constant == 'raise':
                     raise ValueError('Standardization requires enough observations and a positive finite standard deviation in each group.')
                 continue
-        transformed = (selected - np.mean(selected) if center else selected) / denominator
+        origin = lib.mean(selected) if center else 0.
+        transformed = [(v-origin)/denominator for v in selected]
         for index, value in zip(indices, transformed):
-            if not np.isfinite(value):
+            if not math.isfinite(value):
                 raise ValueError('Standardization produced a non-finite value.')
             result[index] = float(value)
     return result
 
 
 def _pj_rank(values, *, by=None, method='average', descending=False):
-    if stats is None:
-        raise ImportError('mzpjRank requires SciPy in the selected Python.')
+    import math
     if method not in ('average', 'min', 'max', 'dense', 'ordinal'):
         raise ValueError('method must be average, min, max, dense or ordinal.')
     if not isinstance(descending, bool):
         raise TypeError('descending must be True or False.')
     array = _pj_data_numeric(values, 'values')
+    lib = _pj_numeric_library()
     result = [None] * len(array)
     for group in _pj_data_groups(len(array), by):
-        indices = [i for i in group if not np.isnan(array[i])]
-        selected = array[indices]
-        ranks = stats.rankdata(-selected if descending else selected, method=method)
+        indices = [i for i in group if not math.isnan(array[i])]
+        selected = [-array[i] if descending else array[i] for i in indices]
+        ranks = lib.rankdata(selected,method=method)
         for index, rank in zip(indices, ranks):
             result[index] = float(rank)
     return result

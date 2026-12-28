@@ -1,5 +1,5 @@
 # Pj 1.7.0 preview: a fitted interaction model and two complementary panels.
-# Requires NumPy and SciPy in the selected Python. No plotly/statsmodels import.
+# Nella candidata 1.9.1 usa pj_numeric incluso; fino alla 1.9.0 servono NumPy/SciPy.
 # SIMULATED independent participants. No external dataset is needed.
 # Try both RENDERER values, then html/svg/image with either Python.
 # The actual analysis below needs one function call; data generation is only

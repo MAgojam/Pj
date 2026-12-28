@@ -109,9 +109,11 @@ class Interaction(unittest.TestCase):
                     ns['_pj_show_interaction'](sample(),'x','y','m',renderer=renderer,result_type=mode,tables=False,**args)
                     self.assertEqual(captured,[expected])
 
-    def test_dependency_failure_before_any_results(self):
+    def test_optional_dependencies_not_required(self):
         self.ns['np']=None
-        with self.assertRaises(ImportError):self.ns['_pj_show_interaction'](sample(),'x','y','m')
-        self.assertEqual(self.ns['results']['items'],[])
+        self.ns['stats']=None
+        report=self.ns['_pj_show_interaction'](sample(),'x','y','m',tables=False)
+        self.assertEqual(report['n'],160)
+        self.assertEqual(len(self.ns['results']['items']),1)
 
 if __name__=='__main__':unittest.main()

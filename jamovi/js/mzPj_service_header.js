@@ -8,18 +8,30 @@ module.exports = function(ui) {
     if (!header)
         return;
     const title = header.querySelector('.silky-options-title');
-    if (title && !title.querySelector('.mzpj-title-icon')) {
-        const originalTitle = title.textContent.trim();
-        if (/^Pj\s+Editor(?:\s*\+)?$/.test(originalTitle)) {
-            title.textContent = 'Editor';
+    const decorateTitle = () => {
+        if (!title || title.querySelector('.mzpj-title-icon'))
+            return;
+        // Il nome esteso puo' usare "plus" o il vecchio "+"; non includere
+        // sottotitoli e tag nativi nella verifica e conservarne i nodi.
+        const textNodes = Array.from(title.childNodes).filter(node => node.nodeType === 3);
+        const originalTitle = textNodes.map(node => node.textContent).join('').trim();
+        const match = /^Pj\s+Editor(?:\s*(\+)|\s+(plus))?$/.exec(originalTitle);
+        if (match) {
+            textNodes.forEach(node => node.remove());
+            const label = document.createTextNode('Editor');
+            title.insertBefore(label, title.firstChild || null);
             title.setAttribute('aria-label', originalTitle);
-            if (/\+$/.test(originalTitle)) {
+            if (match[1] || match[2]) {
                 const badge = document.createElement('sub');
                 badge.className = 'mzpj-editor-plus';
                 badge.textContent = 'plus';
                 badge.setAttribute('aria-hidden', 'true');
-                title.appendChild(badge);
+                title.insertBefore(badge, label.nextSibling);
             }
+        }
+        else if (title.classList.contains('mzpj-icon-title')) {
+            // Una rinomina dell'utente non deve conservare il nostro nome ARIA.
+            title.removeAttribute('aria-label');
         }
         title.classList.add('mzpj-icon-title');
         const icon = document.createElement('span');
@@ -39,7 +51,8 @@ module.exports = function(ui) {
   <circle cx="43.5" cy="32" r="3" fill="#ffd343"/>
 </svg>`;
         title.insertBefore(icon, title.firstChild || null);
-    }
+    };
+    decorateTitle();
     const control = ui.scriptFile;
     const body = control && control.body && control.body.nodeType === 1 ? control.body :
         view.querySelector('.jmv-file-selector');
@@ -198,6 +211,12 @@ module.exports = function(ui) {
     fileObserver.observe(body, {
         childList: true, subtree: true, attributes: true, attributeFilter: ['disabled']
     });
+    // jamovi puo' riscrivere il titolo dopo loaded/update (setTitle). Ripristina
+    // soltanto la decorazione del titolo; nessuna modifica alle opzioni o Run.
+    // L'icona presente rende il callback idempotente anche sulle nostre scritture.
+    const titleObserver = title ? new MutationObserver(decorateTitle) : null;
+    if (titleObserver)
+        titleObserver.observe(title, { childList: true });
     listen(view, 'scroll', dismissTooltip, true);
     listen(window, 'resize', dismissTooltip);
     listen(window, 'blur', dismissTooltip);
@@ -210,6 +229,8 @@ module.exports = function(ui) {
     const dispose = () => {
         hideTooltip();
         fileObserver.disconnect();
+        if (titleObserver)
+            titleObserver.disconnect();
         lifecycle.abort();
         host.remove();
     };
