@@ -63,13 +63,17 @@
     path <- tempfile(pattern='mzpj-omv-',tmpdir=.mzPj_omvCacheRoot(self),fileext='.omv')
     raw <- jsonlite::base64_dec(value$content)
     if (length(raw) > .mzPj_omvTransferLimit) stop('Prepared OMV exceeds 32 MiB.',call.=FALSE)
-    writeBin(raw,path)
     previous <- self$results$get('omvExport')$state
     valid <- FALSE
-    on.exit(if(!valid) {
-        unlink(c(path,paste0(path,'.rds')))
-        .mzPj_restoreDataext(self,previous)
-    })
+    # Registrare il rollback prima della prima scrittura; un nuovo interrupt
+    # non deve interrompere la pulizia o il ripristino dell'export precedente.
+    on.exit(suspendInterrupts({
+        if(!valid) {
+            unlink(c(path,paste0(path,'.rds')))
+            .mzPj_restoreDataext(self,previous)
+        }
+    }),add=TRUE)
+    writeBin(raw,path)
     entries <- utils::unzip(path,list=TRUE)$Name
     if (!all(c('meta','metadata.json','data.bin') %in% entries))
         stop('Python returned an invalid OMV archive.',call.=FALSE)
